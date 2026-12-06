@@ -631,8 +631,11 @@ class _ExpensesScreenState extends State<ExpensesScreen>
       depreciationYears: 5,
     );
     final invId = result['investment']?['id']?.toString();
+    var fileSaved = true;
     if (result['success'] == true && invId != null) {
-      await ExpensesService.uploadInvestmentReceipt(invId, bytes, fileName);
+      final upload =
+          await ExpensesService.uploadInvestmentReceipt(invId, bytes, fileName);
+      fileSaved = upload['success'] == true;
     }
     if (!mounted) return;
     setState(() => _parsing = false);
@@ -644,14 +647,20 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                 ? 'Kon investering niet aanmaken'
                 : 'Could not create investment')),
       ));
+      _showAddExpense(isNl,
+          prefill: parsed, receiptBytes: bytes, receiptFileName: fileName);
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       backgroundColor: BigDoggTheme.teal800,
       behavior: SnackBarBehavior.floating,
-      content: Text(isNl
-          ? 'Toegevoegd als investering (5 jaar afschrijven)'
-          : 'Added as investment (5-year depreciation)'),
+      content: Text(fileSaved
+          ? (isNl
+              ? 'Toegevoegd als investering (5 jaar afschrijven)'
+              : 'Added as investment (5-year depreciation)')
+          : (isNl
+              ? 'Toegevoegd als investering, maar het bestand kon niet worden opgeslagen'
+              : 'Added as investment, but the file could not be saved')),
     ));
     _tabController.animateTo(1);
     _loadInvestments();
@@ -1244,8 +1253,17 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                           return;
                         }
                         if (recBytes != null) {
-                          await ExpensesService.uploadInvestmentReceipt(
-                              invId, recBytes!, recName ?? 'receipt.jpg');
+                          final upload =
+                              await ExpensesService.uploadInvestmentReceipt(
+                                  invId, recBytes!, recName ?? 'receipt.jpg');
+                          if (upload['success'] != true && mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              backgroundColor: BigDoggTheme.error,
+                              content: Text(isNl
+                                  ? 'Investering opgeslagen, maar het bestand kon niet worden geüpload'
+                                  : 'Investment saved, but the file could not be uploaded'),
+                            ));
+                          }
                         }
                         if (mounted) Navigator.pop(ctx);
                         _loadInvestments();
