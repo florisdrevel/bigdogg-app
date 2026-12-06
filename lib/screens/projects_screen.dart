@@ -43,6 +43,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         Uri.parse('${ApiConfig.baseUrl}/api/v1/projects/'),
         headers: {'Authorization': 'Bearer $token'},
       );
+      if (!mounted) return;
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
         final fresh = (data['projects'] as List?) ?? const [];
@@ -51,7 +52,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       } else {
         setState(() => _loading = false);
       }
-    } catch (_) { setState(() => _loading = false); }
+    } catch (_) { if (mounted) setState(() => _loading = false); }
   }
 
   Future<void> _createProject(String name, String desc, String color) async {
@@ -655,7 +656,9 @@ class _ProjectDetailSheetState extends State<_ProjectDetailSheet> {
 
   Future<void> _run(Future<void> Function() action) async {
     setState(() => _busy = true);
-    await action();
+    try {
+      await action();
+    } catch (_) {}
     if (!mounted) return;
     setState(() { _p = widget.currentProject(); _busy = false; });
     await _loadEntries();
