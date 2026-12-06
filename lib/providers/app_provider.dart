@@ -140,6 +140,18 @@ class AppProvider extends ChangeNotifier {
     _scrollToReferralPending = false;
   }
 
+  // One-shot signal consumed by SettingsScreen: scroll to the invoice
+  // design section. Used by the Profile screen's "Invoice design" link.
+  bool _scrollToInvoiceDesignPending = false;
+  bool get scrollToInvoiceDesignPending => _scrollToInvoiceDesignPending;
+  void requestScrollToInvoiceDesign() {
+    _scrollToInvoiceDesignPending = true;
+    notifyListeners();
+  }
+  void consumeScrollToInvoiceDesign() {
+    _scrollToInvoiceDesignPending = false;
+  }
+
   void markPaywallShownThisSession() {
     _paywallShownThisSession = true;
     notifyListeners();

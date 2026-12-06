@@ -75,6 +75,7 @@ class ProfileService {
     bool? onboardingComplete,
     String? invoicePrimaryColor,
     String? invoiceAccentColor,
+    String? invoiceFont,
     bool? defaultExcludePaymentLink,
     int? invoiceNumberStart,
   }) async {
@@ -103,6 +104,7 @@ class ProfileService {
         'onboarding_complete': onboardingComplete,
         'invoice_primary_color': invoicePrimaryColor,
         'invoice_accent_color': invoiceAccentColor,
+        'invoice_font': invoiceFont,
         'default_exclude_payment_link': defaultExcludePaymentLink,
         'invoice_number_start': invoiceNumberStart,
       },
@@ -149,6 +151,24 @@ class ProfileService {
         return {'success': true, 'logo_url': data['logo_url']};
       }
       return {'success': false, 'message': data['detail'] ?? 'Upload failed'};
+    } catch (e) {
+      return {'success': false, 'message': 'Connection error'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> removeLogo() async {
+    final token = await _getToken();
+    try {
+      final response = await http.delete(
+        Uri.parse('$baseUrl/api/v1/profile/logo'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (response.statusCode == 200) {
+        MemCache.invalidate('profile');
+        return {'success': true};
+      }
+      final data = jsonDecode(response.body);
+      return {'success': false, 'message': data['detail'] ?? 'Remove failed'};
     } catch (e) {
       return {'success': false, 'message': 'Connection error'};
     }
