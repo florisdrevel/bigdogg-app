@@ -813,8 +813,8 @@ class _AccountantPortalScreenState extends State<AccountantPortalScreen>
           ),
           _pnlDivider(thick: true),
           _pnlRow(
-            t('Belastbare winst (indicatief)',
-                'Taxable profit (indicative)'),
+            t('Belastbare winst',
+                'Taxable profit'),
             belastbaar,
             negative: false,
             bold: true,
