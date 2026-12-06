@@ -884,7 +884,15 @@ class _OverviewScreenState extends State<OverviewScreen>
           title: Text(isNl ? 'Uren registreren' : 'Log hours'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text(
+                isNl
+                    ? 'Niet-gefactureerde uren, zoals administratie, acquisitie of opleiding. Ze tellen mee voor het urencriterium.'
+                    : 'Non-invoiced hours, such as admin, acquisition or training. They count towards the hours criterion.',
+                style: const TextStyle(fontSize: 12, height: 1.4, color: BigDoggTheme.lightTextSecondary),
+              ),
+              const SizedBox(height: 12),
               TextField(
                 controller: hoursCtrl,
                 decoration: InputDecoration(labelText: isNl ? 'Aantal uren' : 'Hours'),
@@ -916,7 +924,7 @@ class _OverviewScreenState extends State<OverviewScreen>
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text(isNl ? 'Annuleren' : 'Cancel')),
             ElevatedButton(
               onPressed: () {
-                final h = double.tryParse(hoursCtrl.text);
+                final h = double.tryParse(hoursCtrl.text.trim().replaceAll(',', '.'));
                 if (h == null || h <= 0) return;
                 Navigator.pop(ctx);
                 _addHours(h, date, descCtrl.text.trim());
@@ -1009,7 +1017,10 @@ class _OverviewScreenState extends State<OverviewScreen>
     final progress = (_hoursData?['urencriterium_progress'] as num? ?? 0).toDouble();
     final manualYear = (_hoursData?['manual_year'] as num? ?? 0).toDouble();
     final invoiceYear = (_hoursData?['invoice_year'] as num? ?? 0).toDouble();
-    const target = 1225;
+    final target = (_hoursData?['urencriterium'] as num? ?? 1225).toInt();
+    final targetLabel = isNl
+        ? target.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.')
+        : target.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
     final entries = (_hoursData?['entries'] as List? ?? []).take(5).toList();
     final invEntries = (_hoursData?['invoice_hours_breakdown'] as List? ?? []).take(5).toList();
 
@@ -1078,9 +1089,32 @@ class _OverviewScreenState extends State<OverviewScreen>
                   Text('${totalYear.toStringAsFixed(1)} u', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BigDoggTheme.teal800)),
                 ])),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(isNl ? 'Criterium' : 'Criterion', style: const TextStyle(fontSize: 11, color: BigDoggTheme.lightTextSecondary)),
+                  Text(isNl ? 'Urencriterium' : 'Hours criterion', style: const TextStyle(fontSize: 11, color: BigDoggTheme.lightTextSecondary)),
                   Text('${progress.toStringAsFixed(0)}%', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: progress >= 100 ? BigDoggTheme.success : BigDoggTheme.teal800)),
                 ])),
+              ]),
+            ),
+          if (!_hoursExpanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: (progress / 100).clamp(0.0, 1.0),
+                    minHeight: 6,
+                    backgroundColor: BigDoggTheme.lightBorder,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                        progress >= 100 ? BigDoggTheme.success : BigDoggTheme.teal800),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  isNl
+                      ? '${totalYear.toStringAsFixed(0)} / $targetLabel uur per jaar'
+                      : '${totalYear.toStringAsFixed(0)} / $targetLabel hours per year',
+                  style: const TextStyle(fontSize: 11, color: BigDoggTheme.lightTextSecondary),
+                ),
               ]),
             ),
 
@@ -1106,9 +1140,9 @@ class _OverviewScreenState extends State<OverviewScreen>
                           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: BigDoggTheme.teal800)),
                     ])),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(isNl ? 'Urencriterium' : 'Hour criterion',
+                      Text(isNl ? 'Urencriterium' : 'Hours criterion',
                           style: const TextStyle(fontSize: 11, color: BigDoggTheme.lightTextSecondary)),
-                      Text('$target u', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: BigDoggTheme.teal800)),
+                      Text('$targetLabel u', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: BigDoggTheme.teal800)),
                     ])),
                   ],
                 ),
@@ -1135,7 +1169,7 @@ class _OverviewScreenState extends State<OverviewScreen>
                 // Progress bar
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(isNl ? 'Voortgang urencriterium' : 'Hour criterion progress',
+                    Text(isNl ? 'Voortgang urencriterium' : 'Hours criterion progress',
                         style: const TextStyle(fontSize: 12, color: BigDoggTheme.lightTextSecondary)),
                     Text('${progress.toStringAsFixed(1)}%',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold,
@@ -1155,9 +1189,16 @@ class _OverviewScreenState extends State<OverviewScreen>
                   const SizedBox(height: 4),
                   Text(
                     isNl
-                        ? '${totalYear.toStringAsFixed(0)} / $target uur — ${(target - totalYear).clamp(0, target).toStringAsFixed(0)} uur te gaan'
-                        : '${totalYear.toStringAsFixed(0)} / $target hours — ${(target - totalYear).clamp(0, target).toStringAsFixed(0)} hours to go',
+                        ? '${totalYear.toStringAsFixed(0)} / $targetLabel uur — ${(target - totalYear).clamp(0, target).toStringAsFixed(0)} uur te gaan'
+                        : '${totalYear.toStringAsFixed(0)} / $targetLabel hours — ${(target - totalYear).clamp(0, target).toStringAsFixed(0)} hours to go',
                     style: const TextStyle(fontSize: 11, color: BigDoggTheme.lightTextSecondary),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    isNl
+                        ? 'Voor de zelfstandigenaftrek moet je minimaal $targetLabel uur per jaar aan je onderneming besteden (urencriterium). Facturen met uur- of dagtarief tellen automatisch mee; voeg niet-gefactureerde uren (administratie, acquisitie, opleiding) handmatig toe.'
+                        : 'To qualify for the self-employed deduction you need at least $targetLabel hours per year on your business (Dutch hours criterion). Invoices billed per hour or day count automatically; add non-invoiced hours (admin, acquisition, training) manually.',
+                    style: const TextStyle(fontSize: 11, height: 1.45, color: BigDoggTheme.lightTextSecondary),
                   ),
                 ]),
 
@@ -1590,8 +1631,8 @@ class _OverviewScreenState extends State<OverviewScreen>
             const SizedBox(height: 6),
             Text(
               isNl
-                  ? 'Dit is een richtlijn, geen belastingadvies — gebaseerd op je winst, de ondernemersaftrek en de standaard heffingskortingen. Heb je ook loon uit dienstbetrekking? Dan moet je waarschijnlijk meer reserveren.'
-                  : 'This is a guideline, not tax advice — based on your profit, the entrepreneur deductions and the standard tax credits. Also have income from employment? Then you should likely set aside more.',
+                  ? 'Gebaseerd op je winst, de ondernemersaftrek en de standaard heffingskortingen. Heb je ook loon uit dienstbetrekking? Dan moet je waarschijnlijk meer reserveren.'
+                  : 'Based on your profit, the entrepreneur deductions and the standard tax credits. Also have income from employment? Then you should likely set aside more.',
               style: const TextStyle(
                   fontSize: 12, height: 1.45, color: BigDoggTheme.lightTextSecondary),
             ),
@@ -1657,10 +1698,6 @@ class _OverviewScreenState extends State<OverviewScreen>
           ? 'Je BTW-saldo is rond de €0 — de KOR maakt voor jou nu weinig verschil.'
           : 'Your VAT balance is around €0 — the KOR would make little difference right now.';
     }
-
-    final disclaimer = isNl
-        ? 'Twijfel je? Vraag het een boekhouder. BigDogg geeft geen fiscaal advies.'
-        : 'Not sure? Ask an accountant. BigDogg does not provide tax advice.';
 
     return Container(
       decoration: BoxDecoration(
@@ -1732,12 +1769,6 @@ class _OverviewScreenState extends State<OverviewScreen>
                         fontSize: 11,
                         color: BigDoggTheme.lightTextSecondary),
                   ),
-                  const SizedBox(height: 10),
-                  Text(disclaimer,
-                      style: const TextStyle(
-                          fontSize: 11,
-                          fontStyle: FontStyle.italic,
-                          color: BigDoggTheme.lightTextSecondary)),
                 ],
               ),
             ),

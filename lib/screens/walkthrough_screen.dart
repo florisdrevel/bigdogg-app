@@ -158,8 +158,8 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay>
         icon: Icons.savings_outlined,
         titleNl: 'Overzicht — Reserveer voor de belasting',
         titleEn: 'Overview — Set aside for income tax',
-        bodyNl: 'Schakel naar "Dit jaar". Onderaan toont BigDogg hoeveel je ongeveer opzij moet zetten voor de inkomstenbelasting — berekend op basis van je winst, de ondernemersaftrek en de standaard heffingskortingen. Het is een richtlijn, geen belastingadvies; heb je ook loon uit dienstbetrekking, reserveer dan wat meer.',
-        bodyEn: 'Switch to "This year". At the bottom BigDogg shows roughly how much to set aside for income tax — based on your profit, the entrepreneur deductions and the standard tax credits. It is a guideline, not tax advice; if you also have salaried income, set aside a bit more.',
+        bodyNl: 'Schakel naar "Dit jaar". Onderaan toont BigDogg hoeveel je ongeveer opzij moet zetten voor de inkomstenbelasting — berekend op basis van je winst, de ondernemersaftrek en de standaard heffingskortingen. Heb je ook loon uit dienstbetrekking, reserveer dan wat meer.',
+        bodyEn: 'Switch to "This year". At the bottom BigDogg shows roughly how much to set aside for income tax — based on your profit, the entrepreneur deductions and the standard tax credits. If you also have salaried income, set aside a bit more.',
       ),
       _Step(
         tabIndex: 4,
