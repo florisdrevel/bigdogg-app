@@ -6,9 +6,11 @@ import 'package:provider/provider.dart';
 import '../services/web_io.dart';
 import '../services/profile_service.dart';
 import '../services/invoices_service.dart';
+import '../services/expenses_service.dart';
 import '../providers/app_provider.dart';
 import '../theme.dart';
 import '../widgets/subscription_web_widget.dart';
+import '../widgets/investment_suggestion_dialog.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -286,6 +288,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _error = result['message'];
       }
     });
+    if (result['success'] == true) await _offerInvestments(isNl, result);
+  }
+
+  Future<void> _offerInvestments(
+      bool isNl, Map<String, dynamic> importResult) async {
+    final items = (importResult['imported'] as List? ?? const [])
+        .whereType<Map>()
+        .where((i) => i['suggest_investment'] == true && i['id'] != null);
+    var converted = 0;
+    for (final item in items) {
+      if (!mounted) return;
+      final yes = await askDepreciateAsInvestment(
+        context,
+        isNl: isNl,
+        amountExBtw: (item['amount_ex_btw'] as num?)?.toDouble() ?? 0,
+        description: item['description']?.toString(),
+      );
+      if (!yes) continue;
+      final r = await ExpensesService.convertExpenseToInvestment(
+          item['id'].toString());
+      if (r['success'] == true) converted++;
+    }
+    if (converted > 0 && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: BigDoggTheme.teal800,
+        behavior: SnackBarBehavior.floating,
+        content: Text(isNl
+            ? '$converted als investering toegevoegd (5 jaar afschrijven)'
+            : '$converted added as investment (5-year depreciation)'),
+      ));
+    }
   }
 
   void _showPaywallDialog(bool isNl) {

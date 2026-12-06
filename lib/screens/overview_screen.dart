@@ -1401,6 +1401,7 @@ class _OverviewScreenState extends State<OverviewScreen>
             _overviewRow(isNl ? 'Netto winst' : 'Net profit', _eur(a['net_profit_indicative']), bold: true, large: true),
             _overviewRow(isNl ? 'Totale BTW te betalen' : 'Total VAT to pay', _eur(a['total_btw_to_pay']), color: BigDoggTheme.error),
           ]),
+          _buildDepreciationCard(isNl, a),
           const SizedBox(height: 16),
           _buildTaxReserveCard(isNl, a),
           _buildKorChecker(isNl, a),
@@ -1428,6 +1429,39 @@ class _OverviewScreenState extends State<OverviewScreen>
           ]),
         ],
       ),
+    );
+  }
+
+  Widget _buildDepreciationCard(bool isNl, Map<String, dynamic> a) {
+    final items = (a['depreciation_items'] as List?) ?? const [];
+    final total = (a['total_depreciation'] as num?) ?? 0;
+    if (items.isEmpty && total == 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _sectionTitle(isNl ? 'Afschrijvingen $_selectedYear' : 'Depreciation $_selectedYear'),
+        _overviewCard([
+          ...items.whereType<Map>().map((i) {
+            final year = (i['purchase_date'] ?? '').toString();
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                Expanded(
+                  child: Text(
+                    '${i['description'] ?? ''}${year.length >= 4 ? ' (${year.substring(0, 4)})' : ''}',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: BigDoggTheme.lightTextSecondary, fontSize: 14),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(_eur(i['amount']), style: const TextStyle(fontSize: 14, color: BigDoggTheme.lightTextPrimary)),
+              ]),
+            );
+          }),
+          if (items.isNotEmpty) const Divider(),
+          _overviewRow(isNl ? 'Totaal afschrijvingen' : 'Total depreciation', _eur(total), bold: true),
+        ]),
+      ]),
     );
   }
 

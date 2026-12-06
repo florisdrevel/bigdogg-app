@@ -164,4 +164,95 @@ class ExpensesService {
     _invalidateExpenseCaches();
     return result;
   }
+
+  static Future<Map<String, dynamic>> createInvestment({
+    required String description,
+    required double amount,
+    required String purchaseDate,
+    required String category,
+    required int depreciationYears,
+  }) async {
+    final token = await _getToken();
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/api/v1/investments/'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'description': description,
+          'amount': amount,
+          'purchase_date': purchaseDate,
+          'category': category,
+          'depreciation_years': depreciationYears,
+        }),
+      );
+      final data = jsonDecode(response.body);
+      _invalidateExpenseCaches();
+      if (response.statusCode == 200) {
+        return {'success': true, 'investment': data['investment']};
+      }
+      return {'success': false, 'message': data['detail']};
+    } catch (e) {
+      return {'success': false, 'message': 'Connection error'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> uploadInvestmentReceipt(
+    String investmentId,
+    Uint8List fileBytes,
+    String filename,
+  ) async {
+    final token = await _getToken();
+    try {
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$baseUrl/api/v1/investments/upload-receipt/$investmentId'),
+      );
+      request.headers['Authorization'] = 'Bearer $token';
+      request.files.add(http.MultipartFile.fromBytes(
+        'file',
+        fileBytes,
+        filename: filename,
+        contentType: filename.toLowerCase().endsWith('.pdf')
+            ? MediaType.parse('application/pdf')
+            : null,
+      ));
+      final response = await request.send();
+      final body = await response.stream.bytesToString();
+      final data = jsonDecode(body);
+      if (response.statusCode == 200) {
+        return {'success': true, 'receipt_url': data['receipt_url']};
+      }
+      return {'success': false, 'message': data['detail']};
+    } catch (e) {
+      return {'success': false, 'message': 'Connection error'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> convertExpenseToInvestment(
+    String expenseId, {
+    int depreciationYears = 5,
+  }) async {
+    final token = await _getToken();
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/api/v1/investments/from-expense/$expenseId'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'depreciation_years': depreciationYears}),
+      );
+      final data = jsonDecode(response.body);
+      _invalidateExpenseCaches();
+      if (response.statusCode == 200) {
+        return {'success': true, 'investment': data['investment']};
+      }
+      return {'success': false, 'message': data['detail']};
+    } catch (e) {
+      return {'success': false, 'message': 'Connection error'};
+    }
+  }
 }
