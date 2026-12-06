@@ -17,6 +17,7 @@ import '../providers/app_provider.dart';
 import '../theme.dart';
 import '../widgets/subscription_web_widget.dart';
 import '../widgets/offline_chrome.dart';
+import '../widgets/investment_suggestion_dialog.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -550,40 +551,47 @@ class _ExpensesScreenState extends State<ExpensesScreen>
     );
   }
 
-  Future<void> _pickAndParseReceipt(bool isNl, {bool camera = false}) async {
-    Uint8List? bytes;
-    String? fileName;
-
-    if (kIsWeb) {
+  Future<({Uint8List bytes, String name})?> _pickReceiptFile(
+      {bool camera = false, bool anyFile = false}) async {
+    if (kIsWeb || anyFile) {
       final picked = await pickFiles(
         camera: camera,
         accept: camera
             ? 'image/*'
             : 'image/*,application/pdf,.pdf,.heic,.heif,*/*',
       );
-      if (picked != null && picked.isNotEmpty) {
-        bytes = picked.first.bytes;
-        fileName = picked.first.name;
-      }
-    } else {
-      final picker = ImagePicker();
-      final picked = await picker.pickImage(
-        source: camera ? ImageSource.camera : ImageSource.gallery,
-        imageQuality: 80,
-      );
-      if (picked != null) {
-        bytes = await picked.readAsBytes();
-        fileName = picked.name;
-      }
+      if (picked == null || picked.isEmpty) return null;
+      return (bytes: picked.first.bytes, name: picked.first.name);
     }
+    final picked = await ImagePicker().pickImage(
+      source: camera ? ImageSource.camera : ImageSource.gallery,
+      imageQuality: 80,
+    );
+    if (picked == null) return null;
+    return (bytes: await picked.readAsBytes(), name: picked.name);
+  }
 
-    if (bytes == null) return;
+  Future<void> _pickAndParseReceipt(bool isNl, {bool camera = false}) async {
+    final file = await _pickReceiptFile(camera: camera);
+    if (file == null) return;
+    final bytes = file.bytes;
+    final fileName = file.name;
     setState(() => _parsing = true);
     final parsed = await ExpensesService.parseReceipt(
-        fileBytes: bytes!, fileName: fileName ?? 'receipt.jpg');
+        fileBytes: bytes, fileName: fileName);
     setState(() => _parsing = false);
     if (!mounted) return;
     if (parsed['success']) {
+      final amount = (parsed['amount_ex_btw'] as num?)?.toDouble() ?? 0;
+      if (parsed['suggest_investment'] == true &&
+          await askDepreciateAsInvestment(context,
+              isNl: isNl,
+              amountExBtw: amount,
+              description: parsed['description']?.toString())) {
+        await _createInvestmentFromScan(isNl, parsed, bytes, fileName);
+        return;
+      }
+      if (!mounted) return;
       _showAddExpense(isNl,
           prefill: parsed, receiptBytes: bytes, receiptFileName: fileName);
     } else {
@@ -593,6 +601,69 @@ class _ExpensesScreenState extends State<ExpensesScreen>
         backgroundColor: BigDoggTheme.error,
       ));
     }
+  }
+
+  static String _investmentCategoryFor(String? expenseCategory) {
+    switch (expenseCategory) {
+      case 'software':
+        return 'software';
+      case 'materials':
+      case 'office':
+        return 'equipment';
+      default:
+        return 'general';
+    }
+  }
+
+  Future<void> _createInvestmentFromScan(bool isNl,
+      Map<String, dynamic> parsed, Uint8List bytes, String fileName) async {
+    setState(() => _parsing = true);
+    final description = (parsed['description'] ?? '').toString().trim();
+    final result = await ExpensesService.createInvestment(
+      description: description.isEmpty
+          ? (isNl ? 'Investering' : 'Investment')
+          : description,
+      amount: (parsed['amount_ex_btw'] as num).toDouble(),
+      purchaseDate: (parsed['expense_date'] ??
+              DateTime.now().toIso8601String().substring(0, 10))
+          .toString(),
+      category: _investmentCategoryFor(parsed['category']?.toString()),
+      depreciationYears: 5,
+    );
+    final invId = result['investment']?['id']?.toString();
+    var fileSaved = true;
+    if (result['success'] == true && invId != null) {
+      final upload =
+          await ExpensesService.uploadInvestmentReceipt(invId, bytes, fileName);
+      fileSaved = upload['success'] == true;
+    }
+    if (!mounted) return;
+    setState(() => _parsing = false);
+    if (result['success'] != true) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: BigDoggTheme.error,
+        content: Text(result['message']?.toString() ??
+            (isNl
+                ? 'Kon investering niet aanmaken'
+                : 'Could not create investment')),
+      ));
+      _showAddExpense(isNl,
+          prefill: parsed, receiptBytes: bytes, receiptFileName: fileName);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      backgroundColor: BigDoggTheme.teal800,
+      behavior: SnackBarBehavior.floating,
+      content: Text(fileSaved
+          ? (isNl
+              ? 'Toegevoegd als investering (5 jaar afschrijven)'
+              : 'Added as investment (5-year depreciation)')
+          : (isNl
+              ? 'Toegevoegd als investering, maar het bestand kon niet worden opgeslagen'
+              : 'Added as investment, but the file could not be saved')),
+    ));
+    _tabController.animateTo(1);
+    _loadInvestments();
   }
 
   void _showAddExpense(bool isNl,
@@ -880,21 +951,39 @@ class _ExpensesScreenState extends State<ExpensesScreen>
     final amtCtrl = TextEditingController();
     String category = 'general';
     int years = 5;
+    bool yearsTouched = false;
     String date = DateTime.now().toIso8601String().substring(0, 10);
     bool saving = false;
+    Uint8List? recBytes;
+    String? recName;
+
+    Future<void> pick(StateSetter setSt,
+        {bool camera = false, bool anyFile = false}) async {
+      final file = await _pickReceiptFile(camera: camera, anyFile: anyFile);
+      if (file == null) return;
+      setSt(() {
+        recBytes = file.bytes;
+        recName = file.name;
+      });
+    }
 
     showDialog(
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (ctx, setSt) {
-          final amt = double.tryParse(amtCtrl.text) ?? 0;
-          final isUnder450 = amt > 0 && amt < 450;
+          final amt =
+              double.tryParse(amtCtrl.text.trim().replaceAll(',', '.')) ?? 0;
+          final isUnder450 = amt > 0 && amt <= 450;
           final List<int> yearOptions = isUnder450
               ? List.generate(30, (i) => i + 1)
               : List.generate(26, (i) => i + 5);
+          if (!yearsTouched) {
+            years = category == 'goodwill' ? 10 : (isUnder450 ? 1 : 5);
+          }
           if (!yearOptions.contains(years)) {
             years = yearOptions.first;
           }
+          final yearly = amt > 0 ? amt / years : 0.0;
 
           return AlertDialog(
             title: Text(isNl ? 'Investering toevoegen' : 'Add investment'),
@@ -913,8 +1002,8 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                     controller: amtCtrl,
                     decoration: InputDecoration(
                         labelText: isNl
-                            ? 'Aankoopbedrag (€)'
-                            : 'Purchase amount (€)'),
+                            ? 'Aankoopbedrag ex BTW (€)'
+                            : 'Purchase amount ex VAT (€)'),
                     keyboardType: const TextInputType.numberWithOptions(
                         decimal: true),
                     onChanged: (_) => setSt(() {}),
@@ -976,9 +1065,8 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int>(
-                    value: yearOptions.contains(years)
-                        ? years
-                        : yearOptions.first,
+                    key: ValueKey('inv_years_$years'),
+                    value: years,
                     decoration: InputDecoration(
                         labelText: isNl
                             ? 'Afschrijving (jaren)'
@@ -999,11 +1087,15 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                       return DropdownMenuItem(
                           value: y, child: Text(label));
                     }).toList(),
-                    onChanged: (v) => setSt(() => years = v!),
+                    onChanged: (v) => setSt(() {
+                      years = v!;
+                      yearsTouched = true;
+                    }),
                   ),
                   const SizedBox(height: 8),
                   if (amt > 0)
                     Container(
+                      width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: isUnder450
@@ -1011,22 +1103,109 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                             : BigDoggTheme.teal100,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Text(
-                        isUnder450
-                            ? (isNl
-                                ? '€< 450: direct volledig aftrekbaar in 1 jaar (NL belastingwet).'
-                                : '€< 450: fully deductible in year 1 (NL tax law).')
-                            : (isNl
-                                ? '€≥ 450: max 20% per jaar — minimaal 5 jaar afschrijven.'
-                                : '€≥ 450: max 20%/yr — minimum 5 years depreciation.'),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: isUnder450
-                              ? BigDoggTheme.success
-                              : BigDoggTheme.teal800,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isUnder450
+                                ? (isNl
+                                    ? 'Tot € 450 ex BTW: direct aftrekbaar als kosten — afschrijven is niet nodig. Tip: voeg het toe als gewone uitgave.'
+                                    : 'Up to € 450 ex VAT: deductible directly as an expense — no depreciation needed. Tip: add it as a normal expense.')
+                                : (isNl
+                                    ? 'Boven € 450 ex BTW moet je afschrijven. Voorstel: lineair over 5 jaar (max 20% per jaar).'
+                                    : 'Above € 450 ex VAT you must depreciate. Suggested: linear over 5 years (max 20% per year).'),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isUnder450
+                                  ? BigDoggTheme.success
+                                  : BigDoggTheme.teal800,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            isNl
+                                ? '€${yearly.toStringAsFixed(2)} per jaar × $years jaar'
+                                : '€${yearly.toStringAsFixed(2)} per year × $years ${years == 1 ? 'year' : 'years'}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: isUnder450
+                                  ? BigDoggTheme.success
+                                  : BigDoggTheme.teal800,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                        color: BigDoggTheme.lightBg,
+                        borderRadius: BorderRadius.circular(8),
+                        border:
+                            Border.all(color: BigDoggTheme.lightBorder)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(isNl ? 'Bon / factuur' : 'Receipt / invoice',
+                            style: const TextStyle(
+                                fontSize: 12,
+                                color: BigDoggTheme.lightTextSecondary,
+                                fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 8),
+                        if (recBytes != null)
+                          Row(children: [
+                            Icon(
+                                (recName ?? '').toLowerCase().endsWith('.pdf')
+                                    ? Icons.picture_as_pdf
+                                    : Icons.image,
+                                size: 18,
+                                color: BigDoggTheme.teal800),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(recName ?? '',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      color: BigDoggTheme.teal800)),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close,
+                                  size: 16, color: BigDoggTheme.error),
+                              onPressed: () => setSt(() {
+                                recBytes = null;
+                                recName = null;
+                              }),
+                            ),
+                          ])
+                        else
+                          Wrap(spacing: 4, runSpacing: 4, children: [
+                            TextButton.icon(
+                              onPressed: () => pick(setSt, camera: true),
+                              icon: const Icon(Icons.camera_alt, size: 16),
+                              label: const Text('Camera',
+                                  style: TextStyle(fontSize: 12)),
+                            ),
+                            if (!kIsWeb)
+                              TextButton.icon(
+                                onPressed: () => pick(setSt),
+                                icon: const Icon(Icons.photo_library,
+                                    size: 16),
+                                label: Text(isNl ? 'Galerij' : 'Gallery',
+                                    style: const TextStyle(fontSize: 12)),
+                              ),
+                            TextButton.icon(
+                              onPressed: () => pick(setSt, anyFile: true),
+                              icon: const Icon(Icons.attach_file, size: 16),
+                              label: Text(isNl ? 'PDF / bestand' : 'PDF / file',
+                                  style: const TextStyle(fontSize: 12)),
+                            ),
+                          ]),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1052,34 +1231,42 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                           return;
                         }
                         setSt(() => saving = true);
-                        try {
-                          final token = await _getToken();
-                          await http.post(
-                            Uri.parse(
-                                '${ApiConfig.baseUrl}/api/v1/investments/'),
-                            headers: {
-                              'Authorization': 'Bearer $token',
-                              'Content-Type': 'application/json'
-                            },
-                            body: jsonEncode({
-                              'description': descCtrl.text.trim(),
-                              'amount': amount,
-                              'purchase_date': date,
-                              'category': category,
-                              'depreciation_years': years,
-                            }),
-                          );
-                          if (mounted) Navigator.pop(ctx);
-                          _loadInvestments();
-                        } catch (e) {
+                        final result = await ExpensesService.createInvestment(
+                          description: descCtrl.text.trim(),
+                          amount: amount,
+                          purchaseDate: date,
+                          category: category,
+                          depreciationYears: years,
+                        );
+                        final invId = result['investment']?['id']?.toString();
+                        if (result['success'] != true || invId == null) {
                           setSt(() => saving = false);
                           if (mounted) {
                             ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
                               backgroundColor: BigDoggTheme.error,
-                              content: Text('Error: $e'),
+                              content: Text(result['message']?.toString() ??
+                                  (isNl
+                                      ? 'Kon investering niet aanmaken'
+                                      : 'Could not create investment')),
+                            ));
+                          }
+                          return;
+                        }
+                        if (recBytes != null) {
+                          final upload =
+                              await ExpensesService.uploadInvestmentReceipt(
+                                  invId, recBytes!, recName ?? 'receipt.jpg');
+                          if (upload['success'] != true && mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              backgroundColor: BigDoggTheme.error,
+                              content: Text(isNl
+                                  ? 'Investering opgeslagen, maar het bestand kon niet worden geüpload'
+                                  : 'Investment saved, but the file could not be uploaded'),
                             ));
                           }
                         }
+                        if (mounted) Navigator.pop(ctx);
+                        _loadInvestments();
                       },
                 child: saving
                     ? const SizedBox(
@@ -1662,12 +1849,54 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w600,
                                           color: BigDoggTheme.teal800)),
-                                  subtitle: Text(
-                                    '${inv['purchase_date']} · €${inv['amount']} · ${inv['depreciation_years']}j',
-                                    style: const TextStyle(
-                                        fontSize: 12,
-                                        color: BigDoggTheme
-                                            .lightTextSecondary),
+                                  subtitle: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${inv['purchase_date']} · €${inv['amount']} · ${inv['depreciation_years']}j',
+                                        style: const TextStyle(
+                                            fontSize: 12,
+                                            color: BigDoggTheme
+                                                .lightTextSecondary),
+                                      ),
+                                      if ((inv['receipt_url'] ?? '')
+                                          .toString()
+                                          .isNotEmpty)
+                                        InkWell(
+                                          onTap: () => _showReceiptDialog(
+                                              inv['receipt_url'].toString(),
+                                              isNl),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                                top: 4),
+                                            child: Row(
+                                              mainAxisSize:
+                                                  MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                    Icons.attach_file,
+                                                    size: 13,
+                                                    color: BigDoggTheme
+                                                        .teal700),
+                                                const SizedBox(width: 2),
+                                                Text(
+                                                    isNl
+                                                        ? 'Bekijk bestand'
+                                                        : 'See file',
+                                                    style: const TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight
+                                                                .w600,
+                                                        color: BigDoggTheme
+                                                            .teal700)),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                   trailing: Row(
                                       mainAxisSize: MainAxisSize.min,
