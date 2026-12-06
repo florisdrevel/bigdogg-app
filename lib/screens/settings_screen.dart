@@ -11,6 +11,7 @@ import '../services/invoices_service.dart';
 import '../services/expenses_service.dart';
 import '../services/overview_service.dart';
 import '../widgets/subscription_web_widget.dart';
+import '../widgets/invoice_design_card.dart';
 import '../services/auth_service.dart';
 import '../services/referral_service.dart';
 import '../services/banking_service.dart';
@@ -33,6 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // Anchor for the trial-banner "Refer friends" CTA, which jumps to
   // Settings and auto-scrolls to the referral section.
   final GlobalKey _referralAnchor = GlobalKey();
+  final GlobalKey _invoiceDesignAnchor = GlobalKey();
 
   Map<String, dynamic>? _subscription;
   bool _loading = true;
@@ -1649,6 +1651,21 @@ For questions: info@bigdogg.nl''';
       });
     }
 
+    if (appProvider.scrollToInvoiceDesignPending) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _invoiceDesignAnchor.currentContext;
+        if (ctx != null) {
+          appProvider.consumeScrollToInvoiceDesign();
+          Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.easeOutCubic,
+            alignment: 0.1,
+          );
+        }
+      });
+    }
+
     if (_loading) return const Center(child: CircularProgressIndicator());
 
     final sub = _subscription;
@@ -1736,6 +1753,11 @@ For questions: info@bigdogg.nl''';
               Switch(value: appProvider.projectsEnabled, onChanged: (val) => appProvider.setProjectsEnabled(val), activeColor: BigDoggTheme.teal800),
             ]),
           ),
+
+          const SizedBox(height: 16),
+
+          // ── 2c. INVOICE DESIGN ────────────────────────────────────
+          InvoiceDesignCard(key: _invoiceDesignAnchor, isNl: isNl),
 
           const SizedBox(height: 16),
 
