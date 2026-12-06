@@ -86,6 +86,22 @@ class ExpensesService {
     return result;
   }
 
+  static Future<Map<String, dynamic>> setExpenseProject(
+      String expenseId, String? projectId) async {
+    final token = await _getToken();
+    final result = await OfflineQueue.patchOrEnqueue(
+      url: '$baseUrl/api/v1/expenses/$expenseId/project',
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: {'project_id': projectId},
+      label: 'Kosten project: $expenseId',
+    );
+    _invalidateExpenseCaches();
+    return result;
+  }
+
   static Future<Map<String, dynamic>> parseReceipt({
     required Uint8List fileBytes,
     required String fileName,
