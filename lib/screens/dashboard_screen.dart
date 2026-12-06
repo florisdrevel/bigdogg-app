@@ -92,6 +92,11 @@ class _DashboardScreenState extends State<DashboardScreen>
         final txId = data['tx_id'] ?? '';
         final url = txId.isEmpty ? '/transactions' : '/transactions?tx=$txId';
         if (mounted) context.push(url);
+      } else if (type == 'invoice_paid') {
+        if (!mounted) return;
+        final appProvider = context.read<AppProvider>();
+        appProvider.setInvoicesSubTab(0);
+        appProvider.requestNavigateToTab(0);
       }
     });
     // Try to drain any pending offline writes — most app sessions
@@ -1084,6 +1089,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
       case 'client_onboarded': return Icons.person_add_rounded;
       case 'bank_auto_link':   return Icons.link_rounded;
       case 'bank_suggest':     return Icons.bolt_rounded;
+      case 'new_device_login': return Icons.phonelink_lock_rounded;
       default:                 return Icons.notifications_rounded;
     }
   }
@@ -1096,6 +1102,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
       case 'client_onboarded': return BigDoggTheme.teal700;
       case 'bank_auto_link':   return BigDoggTheme.success;
       case 'bank_suggest':     return BigDoggTheme.warning;
+      case 'new_device_login': return BigDoggTheme.warning;
       default:                 return BigDoggTheme.teal700;
     }
   }
