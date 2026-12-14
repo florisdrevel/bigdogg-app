@@ -86,9 +86,19 @@ Run these before anything is shown for approval or published. Read each skill's 
 
 ## Comments
 
-The free Windsor.ai plan serves comment rows from a cache that can be hours old, while
-`media_comments_count` is current. If a post's count is higher than the comment rows you can read,
-note it in the run summary ("N comments not readable yet") so the founder can answer them in the app.
+The free Windsor.ai plan caches each `get_data` query, and a cached comment read can be hours old
+(`cache_age` in the response, in seconds), while `media_comments_count` is current. Read comments with
+this field set, which came back fresh on 2026-12-14 when the shorter set was stale:
+`["comment_id","comment_text","comment_timestamp","comment_username","media_permalink"]` with
+`date_from` two days ago and `date_to` tomorrow. If `cache_age` is still large, change the date range by a
+day and read again. If a post's count is still higher than the rows you can read, note it in the run
+summary ("N comments not readable yet") so the founder can answer them in the app.
+
+Reply with `execute_action` → `reply_to_comment` (`params`: `comment_id`, `message`). Answer in the
+commenter's language. Skip comments by bigdogg.nl itself and ones already answered (a reply from
+bigdogg.nl with that `comment_parent_id`). For replies under about 40 words, ig-human reports burstiness
+as "too short to judge"; that alone doesn't block a reply if every other signal scores 75 or higher.
+Never promise launch dates, new countries or features.
 
 ## DMs
 
