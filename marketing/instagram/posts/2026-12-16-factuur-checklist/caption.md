@@ -8,4 +8,4 @@ Liever nooit meer nadenken? BigDogg zet alles er automatisch op. 30 dagen gratis
 
 Bron: Belastingdienst, "Factuureisen".
 
-#zzp #zzper #freelancer #factuur #factureren #btw #ondernemen #boekhouden #kvk #zelfstandige
+#zzp #factureren #btw #ondernemen

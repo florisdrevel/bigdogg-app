@@ -18,7 +18,10 @@ Rules for content, voice, accuracy and approval are in `PLAYBOOK.md`.
 | `CALENDAR.md` | What gets posted when, and its status |
 | `posts/<date>-<slug>/post.json` | Carousel slides (input to `render.js`) |
 | `posts/<date>-<slug>/caption.md` | The caption, exactly as it will be published |
+| `reels/briefs/` | Recording briefs from ig-reel: what to record, the hook and the on-screen text |
 | `reels/inbox/` | Drop app screen recordings here (vertical, under 90 seconds, under ~50 MB) |
+| `skills/ig-human/` | Strips AI tells from captions and replies and scores them. Must PASS |
+| `skills/ig-reel/` | Scores hooks and times Reel scripts. Used for Reels and carousel covers |
 | `reports/` | Weekly reports |
 | `render.js` | Renders a post to `out/slide-N.png` in BigDogg's colors and Plus Jakarta Sans |
 

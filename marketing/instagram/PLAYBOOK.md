@@ -56,7 +56,23 @@ BigDogg is a finance brand: one wrong tax fact costs more trust than ten good po
 3. A save/share prompt ("Bewaar dit voor je volgende aangifte").
 4. CTA: "30 dagen gratis, geen creditcard nodig. Link in bio."
 5. Source line when the post contains facts.
-6. 5–10 hashtags: mix broad (#zzp #freelancer #ondernemen) with specific (#btwaangifte #factureren).
+6. 3–4 hashtags: one broad (#zzp or #ondernemen) plus specific ones (#btwaangifte #factureren).
+   Five or more counts as a hashtag wall and fails ig-human.
+
+## Quality gates (skills in `skills/`)
+
+Run these before anything is shown for approval or published. Read each skill's SKILL.md the first time.
+
+1. **Every caption, comment reply and Reel script → `ig-human`.** Run `humanize.py`, rewrite the
+   structural tells it flags by hand, then run `detect.py` until the verdict is PASS. Two rounds is normal.
+   If it takes five, write a new draft. Show the score with the text.
+2. **Every carousel cover title → `ig-reel`'s `hookscore.py`.** The cover is the hook. Write three
+   options from different formulas in `skills/ig-reel/hooks.json`, score them, and use the winner.
+   Under 50 means none of them is the hook yet.
+3. **Every Reel → `ig-reel`.** For each `needs-reel` row in CALENDAR.md, write a recording brief in
+   `reels/briefs/<date>-<slug>.md`: three scored hooks with the winner, the beat sheet from
+   `beats.py` (15–30 seconds), the on-screen text cards with timings, and exactly what to show
+   in the app. The founder records from the brief and drops the video in `reels/inbox/`.
 
 ## Comments
 
