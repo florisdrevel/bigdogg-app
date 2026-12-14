@@ -101,6 +101,17 @@ person's last message, and never start a conversation.
 
 The Instagram account id in Windsor.ai is `17841424190572605` (bigdogg.nl). Act on no other account.
 
+**Reaching Windsor.ai in a scheduled run.** Scheduled runs don't get the Windsor.ai connector, so the
+`mcp__Windsor_ai_*` tools are usually missing. Then call the same tools through `windsor.py` (run from
+`marketing/instagram/`); the API key is a network secret the proxy adds, never put it anywhere:
+- `python3 windsor.py call get_connectors '{}'` (check first: bigdogg.nl must be the only Instagram account)
+- `python3 windsor.py call get_fields '{"connector":"instagram"}'`, then `get_data` the same way
+- `python3 windsor.py call upload_files '{"connector":"instagram","action":"upload_image","account":"17841424190572605"}'`
+- `python3 windsor.py call execute_action '{"connector":"instagram","action":"create_carousel_post","account":"17841424190572605","params":{...}}'`
+The tool names and arguments are the same as the connector's. A non-zero exit prints Windsor's error.
+If even `get_connectors` fails (401/403), stop and report that the Windsor.ai API key on the cloud
+environment is missing or expired.
+
 **Carousel or image:**
 1. `node marketing/instagram/render.js <post-dir>` writes JPEGs (Instagram rejects PNG) to `<post-dir>/out/`.
 2. Call Windsor `upload_files` (connector `instagram`, action `upload_image`, that account). It returns an
