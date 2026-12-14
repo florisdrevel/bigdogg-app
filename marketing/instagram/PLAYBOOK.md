@@ -84,10 +84,22 @@ Run these before anything is shown for approval or published. Read each skill's 
 - Hide spam and scams. Never delete critical comments; answer them calmly.
 - Never promise features that don't exist. Check the app's Play Store listing in `play_store/` when unsure.
 
+## Comments
+
+The free Windsor.ai plan serves comment rows from a cache that can be hours old, while
+`media_comments_count` is current. If a post's count is higher than the comment rows you can read,
+note it in the run summary ("N comments not readable yet") so the founder can answer them in the app.
+
 ## DMs
 
-Windsor.ai can read DMs and reply to them (`reply_to_message`), but only within 24 hours of the
-person's last message, and never start a conversation.
+**Currently unavailable (checked 2026-12-14):** Instagram refuses Windsor.ai Direct message access,
+because Windsor.ai's Instagram sign-in doesn't request the messaging permission, and reconnecting doesn't
+add it. DMs are answered by the founder in the Instagram app. Each run, try one Messages read; if it
+returns that error, skip DMs without retrying and don't count it as a failure. If it ever works, use
+the rules below.
+
+Windsor.ai's `reply_to_message` only works within 24 hours of the person's last message, and never
+starts a conversation.
 
 - Read the Messages fields every run. Reply to every DM that hasn't been answered, in Dutch, in at most
   3 short sentences, passed through ig-human.
