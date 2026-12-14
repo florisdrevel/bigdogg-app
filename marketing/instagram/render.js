@@ -1,6 +1,6 @@
 // Renders a carousel post (post.json) to 1080x1350 PNG slides.
 // Usage: node marketing/instagram/render.js marketing/instagram/posts/<post-dir>
-// Output: <post-dir>/out/slide-N.png (git-ignored)
+// Output: <post-dir>/out/slide-N.jpg (git-ignored)
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -84,7 +84,8 @@ function slide(s, i, n) {
       console.warn(`slide ${i + 1}: text overflows the slide, shorten it`);
       problems++;
     }
-    await els[i].screenshot({ path: path.join(out, `slide-${i + 1}.png`) });
+    // Instagram only accepts JPEG for feed images.
+    await els[i].screenshot({ path: path.join(out, `slide-${i + 1}.jpg`), type: 'jpeg', quality: 92 });
   }
   await browser.close();
   console.log(`${els.length} slides -> ${out}`);

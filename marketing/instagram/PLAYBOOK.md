@@ -81,10 +81,59 @@ Run these before anything is shown for approval or published. Read each skill's 
 - Hide spam and scams. Never delete critical comments; answer them calmly.
 - Never promise features that don't exist. Check the app's Play Store listing in `play_store/` when unsure.
 
+## DMs
+
+Windsor.ai can read DMs and reply to them (`reply_to_message`), but only within 24 hours of the
+person's last message, and never start a conversation.
+
+- Read the Messages fields every run. Reply to every DM that hasn't been answered, in Dutch, in at most
+  3 short sentences, passed through ig-human.
+- Product questions: answer from `play_store/description_nl.txt` and end with the trial link. Never
+  promise features or prices that aren't in it.
+- **Always ask the founder first, even in `auto` mode:** account, billing or bug problems, complaints,
+  partnership or press requests, and anything about someone's own tax situation. Draft a reply and flag it.
+- Don't resend in a thread the account answered last, and never send the same text twice.
+
+## Publishing (how the scheduled runs post)
+
+The Instagram account id in Windsor.ai is `17841424190572605` (bigdogg.nl). Act on no other account.
+
+**Carousel or image:**
+1. `node marketing/instagram/render.js <post-dir>` writes JPEGs (Instagram rejects PNG) to `<post-dir>/out/`.
+2. Call Windsor `upload_files` (connector `instagram`, action `upload_image`, that account). It returns an
+   `upload_url`. Upload with curl, one `-F` per slide, field name `file`, in slide order:
+   `curl -sS -X POST "<upload_url>" -F "file=@slide-1.jpg" -F "file=@slide-2.jpg" ...`
+3. The JSON response lists one `image_url` per slide. The links expire after 30 minutes and the
+   upload link after 10, so upload only once the post is approved.
+4. `execute_action` → `create_carousel_post` with `image_urls` in order and the caption from `caption.md`.
+   Instagram's API can't schedule: it publishes right away.
+
+**Reel:** Windsor.ai can't host video. The repo is public, so commit the video, push, and pass its raw link:
+`https://raw.githubusercontent.com/florisdrevel/bigdogg-app/claude/gallant-ritchie-lij82x/marketing/instagram/reels/inbox/<file>.mp4`
+as `video_url` to `create_video_post` (MP4 or MOV, 3 s–15 min, 9:16). Check first that the link returns
+HTTP 200. Move the file to `reels/used/` only after publishing.
+
+## New-account phase (fewer than 1,000 followers)
+
+Carousels mostly reach followers, and there are hardly any yet. Reels are shown to non-followers.
+
+- Get Reels out as soon as recordings exist. For the first Reels, consider `trial_params`
+  (`graduation_strategy: SS_PERFORMANCE`): a trial Reel goes to non-followers first and is shared with
+  followers only if it performs.
+- Carousels keep building the profile, so visitors who arrive from a Reel find 6–9 useful posts.
+- The weekly report tracks reach from non-followers and profile visits. Follower gains per day aren't
+  available until 100 followers.
+
+## Public repo
+
+This repository is public: anything in `marketing/` (playbook, calendar, drafts, reports) can be read by
+anyone. Never write customer names, DM contents or private numbers into these files.
+
 ## What we can't automate
 
-The Instagram API doesn't allow following, liking other accounts' posts or DMing people, and Instagram
-bans automation that does it. Growth comes from content, consistency and comment replies. Collaborations
+The Instagram API doesn't allow following, liking or commenting on other accounts' posts, or starting a
+DM conversation, and Instagram restricts accounts that automate those another way. It also can't edit
+the bio or profile link: those are set by hand in the app. Growth comes from content, consistency and comment replies. Collaborations
 and DMs stay manual.
 
 ## Approval

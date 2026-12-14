@@ -23,7 +23,7 @@ Rules for content, voice, accuracy and approval are in `PLAYBOOK.md`.
 | `skills/ig-human/` | Strips AI tells from captions and replies and scores them. Must PASS |
 | `skills/ig-reel/` | Scores hooks and times Reel scripts. Used for Reels and carousel covers |
 | `reports/` | Weekly reports |
-| `render.js` | Renders a post to `out/slide-N.png` in BigDogg's colors and Plus Jakarta Sans |
+| `render.js` | Renders a post to `out/slide-N.jpg` in BigDogg's colors and Plus Jakarta Sans |
 
 ## Render a post by hand
 
