@@ -1,0 +1,50 @@
+{
+  "format": "carousel",
+  "pillar": "Kennis",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "Factuur-checklist",
+      "title": "11 dingen die *verplicht* op je factuur staan",
+      "sub": "Mist er één? Dan mag je klant de btw mogelijk niet aftrekken. Swipe en check je laatste factuur →"
+    },
+    {
+      "type": "list",
+      "tag": "Over jou",
+      "title": "Wie stuurt de factuur?",
+      "items": [
+        { "n": "1", "title": "Je naam en adres", "detail": "Je bedrijfsnaam zoals ingeschreven bij de KvK." },
+        { "n": "2", "title": "Je KvK-nummer", "detail": "Verplicht op elke factuur." },
+        { "n": "3", "title": "Je btw-identificatienummer", "detail": "NL…B01. Niet je omzetbelastingnummer: dat gebruik je alleen voor de Belastingdienst." }
+      ]
+    },
+    {
+      "type": "list",
+      "tag": "Over de factuur",
+      "title": "Voor wie, en wanneer?",
+      "items": [
+        { "n": "4", "title": "Naam en adres van je klant", "detail": "Btw verlegd? Dan ook het btw-id van je klant." },
+        { "n": "5", "title": "Een uniek, doorlopend factuurnummer", "detail": "Zonder gaten in de reeks." },
+        { "n": "6", "title": "De factuurdatum" },
+        { "n": "7", "title": "De datum van levering", "detail": "Wanneer je het werk deed of leverde." }
+      ]
+    },
+    {
+      "type": "list",
+      "tag": "De bedragen",
+      "title": "Wat, en voor hoeveel?",
+      "items": [
+        { "n": "8", "title": "Een duidelijke omschrijving", "detail": "Wat je deed, en hoeveel (uren, stuks)." },
+        { "n": "9", "title": "Het bedrag exclusief btw" },
+        { "n": "10", "title": "Het btw-tarief en btw-bedrag", "detail": "21%, 9% of 0%, per tarief apart." },
+        { "n": "11", "title": "Het totaalbedrag" }
+      ]
+    },
+    {
+      "type": "cta",
+      "tag": "Nooit meer nadenken",
+      "title": "BigDogg zet het er *automatisch* op.",
+      "ticks": ["Facturen maken met AI", "Btw-aangifte met één klik", "Betaald worden via iDEAL"]
+    }
+  ]
+}

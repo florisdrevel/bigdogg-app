@@ -1,0 +1,7 @@
+{
+  "account": "bigdogg.nl",
+  "approval": "required",
+  "post_days": ["Mon", "Wed", "Fri"],
+  "timezone": "Europe/Amsterdam",
+  "link_in_bio": "https://bigdogg.nl/?utm_source=instagram&utm_medium=social&utm_campaign=bio"
+}

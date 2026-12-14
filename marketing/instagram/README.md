@@ -1,0 +1,33 @@
+# Instagram automation for @bigdogg.nl
+
+Claude runs the account through the Windsor.ai for Social Media plugin, on two scheduled tasks:
+
+- **Daily (Mon–Fri):** reply to new comments. On post days (`config.json` → `post_days`), draft or
+  render the next post from `CALENDAR.md` and publish it.
+- **Weekly (Sunday evening):** 7-day report on reach, saves, shares and follower growth, plus link clicks
+  if they show up. Then adjust the pillar mix and plan the next two weeks in `CALENDAR.md`.
+
+Rules for content, voice, accuracy and approval are in `PLAYBOOK.md`.
+
+## Files
+
+| Path | What |
+|---|---|
+| `config.json` | Account, approval mode (`required` / `auto`), post days, link-in-bio URL |
+| `PLAYBOOK.md` | Voice, pillars, accuracy rule, caption and comment rules |
+| `CALENDAR.md` | What gets posted when, and its status |
+| `posts/<date>-<slug>/post.json` | Carousel slides (input to `render.js`) |
+| `posts/<date>-<slug>/caption.md` | The caption, exactly as it will be published |
+| `reels/inbox/` | Drop app screen recordings here (vertical, under 90 seconds, under ~50 MB) |
+| `reports/` | Weekly reports |
+| `render.js` | Renders a post to `out/slide-N.png` in BigDogg's colors and Plus Jakarta Sans |
+
+## Render a post by hand
+
+```bash
+node marketing/instagram/render.js marketing/instagram/posts/2026-12-16-factuur-checklist
+```
+
+## Switching to fully automatic
+
+Set `"approval": "auto"` in `config.json`. Tax facts that changed this year still get a confirmation.
