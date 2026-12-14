@@ -34,3 +34,12 @@ node marketing/instagram/render.js marketing/instagram/posts/2026-12-16-factuur-
 ## Switching to fully automatic
 
 Set `"approval": "auto"` in `config.json`. Tax facts that changed this year still get a confirmation.
+
+## Promo Reels and sound
+
+- `promo/build.py spec.json out.mp4`: turns screen recordings into a branded promo Reel. Each scene is a trimmed,
+  sped-up clip in a rounded window under a header, ending on the logo card. Private details are covered with
+  fake-data image patches (`overlay`), never just left in. Keep scene lengths on the 2.4 s bar grid.
+- `audio/sound.py mix events.json out.wav`: the BigDogg theme (original, synthesized, same in every Reel) plus
+  sound effects (whoosh on cuts, typing, pop, sparkle, ding, cash). Mux it onto the video with ffmpeg.
+- Raw screen recordings never go in this repo: they contain real client and personal data.
