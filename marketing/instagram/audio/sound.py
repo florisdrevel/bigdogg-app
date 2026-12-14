@@ -1,7 +1,7 @@
 """BigDogg Reel sound: the house theme (original, synthesized here, free to use) and sound effects.
 
-The theme is a funk loop in E dorian at 100 BPM (one bar = 2.4 s): drums, slap-style synth bass,
-clav stabs, an electric-piano pad and a brass-synth hook. Every Reel uses the same theme so it
+The theme is a swing jazz loop at 100 BPM (one bar = 2.4 s): a ii-V-I-VI in F with walking upright
+bass, ride cymbal and brushes, piano comping in the Charleston rhythm and a vibraphone hook. Every Reel uses the same theme so it
 becomes recognisable. Cut Reels on the bar grid (multiples of 2.4 s) so cuts land on downbeats.
 
 Usage:
@@ -21,16 +21,11 @@ BPM = 100
 BEAT = 60 / BPM
 STEP = BEAT / 4            # a 16th note
 BAR = BEAT * 4
-SWING = 0.16 * STEP        # late off-16ths: the funk feel
 rng = np.random.default_rng(7)   # fixed seed: the theme sounds identical every time
 
 
 def hz(m):
     return 440.0 * 2 ** ((m - 69) / 12)
-
-
-def t_of(bar, step):
-    return bar * BAR + step * STEP + (SWING if step % 2 else 0)
 
 
 def env(n, a=0.002, d=0.2, s=0.0, sus_len=0.0):
@@ -64,146 +59,119 @@ def add(buf, sig, t, gain=1.0, pan=0.0):
     buf[1, i:i + n] += sig[:n] * gain * r * 1.414
 
 
-# ---------- instruments ----------
-def kick():
-    n = int(0.35 * SR); t = np.arange(n) / SR
-    f = 48 + 90 * np.exp(-t / 0.035)
-    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.22)
-    click = hp(rng.standard_normal(n), 3000) * np.exp(-t / 0.004) * 0.3
-    return np.tanh(1.6 * (body + click))
+# ---------- instruments (jazz trio + vibes) ----------
+def swing_t(bar, beat):
+    """Time of a position in beats (0, 0.5, 1, ...); off-beat eighths swing to the triplet."""
+    whole = int(beat); frac = beat - whole
+    return bar * BAR + (whole + (2 / 3 if abs(frac - 0.5) < 1e-6 else frac)) * BEAT
 
 
-def snare(g=1.0):
+def upright(m, dur=0.5):
+    n = int((dur + 0.3) * SR); t = np.arange(n) / SR
+    f = hz(m) * (1 + 0.02 * np.exp(-t / 0.015))              # finger thump bends in
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sin(ph) + 0.45 * np.sin(2 * ph) * np.exp(-t / 0.12) + 0.2 * np.sin(3 * ph) * np.exp(-t / 0.06)
+    x = lp(x, 1400)
+    return np.tanh(1.3 * x) * np.exp(-t / 0.42) * np.clip(t / 0.004, 0, 1)
+
+
+def ride(bell_=0.25):
+    n = int(1.2 * SR); t = np.arange(n) / SR
+    parts = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) for f in (3120, 4370, 5230, 6650, 7890, 9310))
+    wash = hp(rng.standard_normal(n), 5500, 2)
+    tip = hp(rng.standard_normal(n), 3000) * np.exp(-t / 0.006)
+    return (0.25 * parts * bell_ + 0.35 * wash) * np.exp(-t / 0.45) + 0.6 * tip
+
+
+def chick():
+    n = int(0.08 * SR); t = np.arange(n) / SR
+    return bp(rng.standard_normal(n), 3000, 9000) * np.exp(-t / 0.015)
+
+
+def brush(length):
+    n = int(length * SR); t = np.arange(n) / SR
+    x = bp(rng.standard_normal(n), 1800, 7000)
+    return x * np.sin(np.pi * t / length) ** 1.5
+
+
+def soft_kick():
     n = int(0.25 * SR); t = np.arange(n) / SR
-    noise = bp(rng.standard_normal(n), 1500, 8000) * np.exp(-t / 0.09)
-    tone = np.sin(2 * np.pi * 185 * t) * np.exp(-t / 0.05)
-    return (0.8 * noise + 0.6 * tone) * g
+    return np.sin(2 * np.pi * np.cumsum(55 + 40 * np.exp(-t / 0.02)) / SR) * np.exp(-t / 0.15)
 
 
-def hat(open_=False):
-    n = int((0.3 if open_ else 0.06) * SR); t = np.arange(n) / SR
-    x = hp(rng.standard_normal(n), 7500, 4)
-    return x * np.exp(-t / (0.12 if open_ else 0.018))
+def piano(notes, dur=0.35, vel=1.0):
+    n = int((dur + 1.2) * SR); t = np.arange(n) / SR
+    x = np.zeros(n)
+    for m in notes:
+        f = hz(m)
+        for h, a in ((1, 1.0), (2, 0.5), (3, 0.28), (4, 0.16), (5, 0.08), (6, 0.05)):
+            fh = f * h * (1 + 0.0004 * h * h)                 # slight string inharmonicity
+            x += a * np.sin(2 * np.pi * fh * t) * np.exp(-t / (1.1 / h ** 0.7))
+    hammer = bp(rng.standard_normal(n), 800, 4000) * np.exp(-t / 0.008) * 0.3
+    damp = np.where(t < dur, 1.0, np.exp(-(t - dur) / 0.12))  # key released: damper falls
+    return lp((x / len(notes) + hammer) * damp, 4500) * vel
 
 
-def crash():
-    n = int(2.2 * SR); t = np.arange(n) / SR
-    return hp(rng.standard_normal(n), 4000, 2) * np.exp(-t / 0.7) * 0.6
-
-
-def bass(m, steps):
-    dur = steps * STEP * 0.92
-    n = int((dur + 0.05) * SR); t = np.arange(n) / SR
+def vibes(m, dur=0.6):
+    n = int((dur + 1.4) * SR); t = np.arange(n) / SR
     f = hz(m)
-    saw = 2 * ((f * t) % 1) - 1
-    sq = np.sign(np.sin(2 * np.pi * f * t))
-    x = 0.6 * saw + 0.4 * sq + 0.8 * np.sin(2 * np.pi * f * t)
-    cut = 700 + 2600 * np.exp(-t / 0.06)          # snappy filter: slap feel
-    out = np.zeros(n); blk = 480
-    for i in range(0, n, blk):                     # time-varying low-pass in blocks
-        out[i:i + blk] = lp(x[max(0, i - 2000):i + blk], cut[i])[-len(x[i:i + blk]):]
-    return np.tanh(1.5 * out) * env(n, 0.003, 0.03, 0.0, dur) * 0.9
+    x = np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * 4 * f * t) * np.exp(-t / 0.15) \
+        + 0.08 * np.sin(2 * np.pi * 10 * f * t) * np.exp(-t / 0.03)
+    trem = 1 - 0.35 * (0.5 + 0.5 * np.sin(2 * np.pi * 5.5 * t))   # motor-driven tremolo
+    decay = np.exp(-t / 1.1) * np.where(t < dur, 1.0, np.exp(-(t - dur) / 0.35))
+    return x * trem * decay * np.clip(t / 0.002, 0, 1)
 
 
-def clav(notes):
-    n = int(0.22 * SR); t = np.arange(n) / SR
-    x = np.zeros(n)
-    for m in notes:
-        f = hz(m)
-        x += np.sign(np.sin(2 * np.pi * f * t)) * 0.5 + np.sin(2 * np.pi * 2 * f * t) * 0.3
-    x = bp(x, 400, 4000)
-    return x * np.exp(-t / 0.06) / len(notes)
-
-
-def epiano(notes, dur):
-    n = int((dur + 0.8) * SR); t = np.arange(n) / SR
-    x = np.zeros(n)
-    for m in notes:
-        f = hz(m)
-        mod = np.sin(2 * np.pi * f * t) * 1.2 * np.exp(-t / 0.4)
-        x += np.sin(2 * np.pi * f * t + mod) * (1 + 0.3 * np.sin(2 * np.pi * 5 * t))
-    return x * env(n, 0.005, 0.5, 0.25, dur) / len(notes)
-
-
-def lead(m, steps):
-    dur = steps * STEP * 0.95
-    n = int((dur + 0.15) * SR); t = np.arange(n) / SR
-    vib = 1 + 0.006 * np.sin(2 * np.pi * 5.5 * t) * np.clip(t / 0.25, 0, 1)
-    x = np.zeros(n)
-    for det in (-0.004, 0.004):
-        ph = np.cumsum(hz(m) * (1 + det) * vib) / SR
-        x += 2 * (ph % 1) - 1
-    x = lp(x, 2600) * 0.5
-    return np.tanh(1.4 * x) * env(n, 0.012, 0.08, 0.0, dur)
-
-
-# ---------- the theme ----------
-CHORDS = [[55, 59, 62, 66], [59, 61, 66, 67], [59, 62, 64, 67], [57, 63, 66, 74]]   # Em9 A13 Cmaj9 B7#9
-BASS = [
-    [(0, 40, 2), (3, 52, 1), (6, 50, 1), (8, 40, 2), (10, 43, 1), (11, 45, 1), (12, 47, 2), (14, 50, 1), (15, 52, 1)],
-    [(0, 45, 2), (3, 57, 1), (6, 55, 1), (8, 45, 2), (10, 48, 1), (11, 49, 1), (12, 52, 2), (14, 55, 1)],
-    [(0, 36, 2), (3, 48, 1), (6, 47, 1), (8, 36, 2), (10, 40, 1), (11, 43, 1), (12, 45, 1), (14, 47, 2)],
-    [(0, 35, 2), (3, 47, 1), (6, 45, 1), (8, 35, 2), (10, 39, 1), (11, 42, 1), (12, 45, 1), (13, 47, 1), (14, 51, 2)],
-]
-HOOK = [
-    [(0, 71, 2), (2, 74, 2), (4, 76, 3), (8, 74, 1), (10, 71, 2), (13, 69, 3)],
-    [(0, 71, 2), (3, 67, 1), (4, 69, 4), (10, 64, 2), (12, 66, 4)],
-    [(0, 71, 2), (2, 74, 2), (4, 76, 3), (8, 79, 2), (10, 78, 2), (12, 76, 4)],
-    [(0, 75, 3), (4, 78, 2), (6, 75, 2), (8, 71, 6)],
+# ---------- the theme: ii-V-I-VI in F, swing at 100 BPM ----------
+COMP = [[58, 62, 65, 69], [58, 64, 69, 74], [57, 60, 64, 67], [60, 63, 66, 69]]   # Gm9 C13 Fmaj9 D7b9
+WALK = [[43, 45, 46, 47], [48, 50, 51, 52], [41, 45, 48, 49], [50, 45, 42, 44]]
+CHARLESTON = [(0, 0.9), (1.5, 0.7), (3, 0.5)]                    # beat, velocity
+MELODY = [
+    [(0, 74, 0.4), (0.5, 77, 0.4), (1, 81, 1.4), (2.5, 79, 0.4), (3, 77, 0.8)],
+    [(0, 76, 1.3), (1.5, 74, 0.4), (2, 76, 0.6), (3, 79, 0.8)],
+    [(0, 81, 1.6), (2.5, 79, 0.4), (3, 76, 0.4), (3.5, 72, 0.6)],
+    [(0, 75, 0.4), (0.5, 74, 0.4), (1, 72, 0.6), (2, 69, 1.8)],
 ]
 
 
-def theme(end_bar, tail=2.2):
-    """Bars 0..end_bar play the loop; a final hit lands on bar end_bar+1, then rings out."""
+def theme(end_bar, tail=2.4):
+    """Bars 0..end_bar swing; a final Fmaj9 hit lands on bar end_bar+1, then rings out."""
     hit_t = (end_bar + 1) * BAR
     total = hit_t + tail
-    mus = np.zeros((2, int(total * SR) + SR))
-    drums = np.zeros_like(mus)
-    K, S, G, H, O = kick(), snare(), snare(0.22), hat(), hat(True)
+    buf = np.zeros((2, int(total * SR) + 2 * SR))
+    R, Rb, C, K = ride(0.2), ride(0.45), chick(), soft_kick()
     for b in range(end_bar + 1):
         c = b % 4
-        for st in (0, 7, 10):
-            add(drums, K, t_of(b, st), 0.75)
-        for st in (4, 12):
-            add(drums, S, t_of(b, st), 0.55, 0.05)
-        for st in (6, 9, 15):
-            add(drums, G, t_of(b, st), 0.5, 0.05)
-        if c == 3:                                  # fill into the next loop
-            for st, g in ((13, 0.25), (14, 0.35), (15, 0.5)):
-                add(drums, S, t_of(b, st), g, -0.1)
-        for st in range(16):
-            if st == 14:
-                add(drums, O, t_of(b, st), 0.22, 0.3)
-            elif st != 15:
-                add(drums, H, t_of(b, st), 0.28 if st % 2 == 0 else 0.16, 0.3)
-        for st, m, ln in BASS[c]:
-            add(mus, bass(m, ln), t_of(b, st), 0.42)
-        for k, st in enumerate((2, 5, 10, 13)):
-            add(mus, clav(CHORDS[c]), t_of(b, st), 0.42, -0.45 if k % 2 else 0.45)
-        add(mus, epiano(CHORDS[c], BAR * 0.95), b * BAR, 0.13)
-        for st, m, ln in HOOK[c]:
-            add(mus, lead(m, ln), t_of(b, st), 0.3)
-    # final hit: kick, crash, Em9 + low E, long ring
-    add(drums, K, hit_t, 1.0); add(drums, crash(), hit_t, 0.5, 0.2)
-    add(mus, epiano([40, 52] + CHORDS[0], 1.6), hit_t, 0.35)
-    add(mus, lead(76, 8), hit_t, 0.18)
-    add(mus, bass(40, 8), hit_t, 0.45)
-    # duck the music a little on each kick (pump), then glue everything
-    duck = np.ones(mus.shape[1])
-    for b in range(end_bar + 1):
-        for st in (0, 7, 10):
-            i = int(t_of(b, st) * SR); n = int(0.18 * SR)
-            duck[i:i + n] = np.minimum(duck[i:i + n], 1 - 0.35 * np.exp(-np.arange(n) / SR / 0.06))
-    mix = mus * duck + drums
-    mix = mix + 0.12 * reverb(mix)
-    mix = np.stack([hp(mix[0], 40), hp(mix[1], 40)])
-    return mix[:, :int(total * SR)]
+        # ride: ding, ding-da, ding, ding-da (the swing pattern), chick on 2 and 4
+        for bt, g in ((0, 0.30), (1, 0.34), (1.5, 0.2), (2, 0.30), (3, 0.34), (3.5, 0.2)):
+            add(buf, Rb if bt == 0 and c == 0 else R, swing_t(b, bt), g, 0.35)
+        for bt in (1, 3):
+            add(buf, C, swing_t(b, bt), 0.25, -0.2)
+        for bt in range(4):
+            add(buf, K, swing_t(b, bt), 0.12)
+            add(buf, brush(BEAT * 0.9), swing_t(b, bt), 0.045, -0.3)
+        for bt, m in enumerate(WALK[c]):
+            add(buf, upright(m, BEAT * 0.9), swing_t(b, bt), 0.75, -0.05)
+        for bt, v in CHARLESTON:
+            add(buf, piano(COMP[c], 0.3 if bt else 0.5, v), swing_t(b, bt), 0.42, -0.25)
+        for bt, m, d in MELODY[c]:
+            add(buf, vibes(m, d * BEAT), swing_t(b, bt), 0.3, 0.2)
+    # the button: Fmaj9 with low F, a soft cymbal swell and a high vibes F
+    add(buf, upright(29, 2.0), hit_t, 0.9)
+    add(buf, piano([45, 57, 60, 64, 67, 69], 2.0, 1.0), hit_t, 0.6)
+    add(buf, vibes(89, 1.6), hit_t, 0.25, 0.2)
+    add(buf, vibes(84, 1.6), hit_t + 0.02, 0.2, 0.2)
+    add(buf, ride(0.6), hit_t, 0.4, 0.35)
+    add(buf, K, hit_t, 0.25)
+    buf = buf + 0.18 * reverb(buf)
+    buf = np.stack([hp(buf[0], 40), hp(buf[1], 40)])
+    return buf[:, :int(total * SR)]
 
 
-def reverb(x, secs=1.6):
+def reverb(x, secs=1.8):
     n = int(secs * SR); t = np.arange(n) / SR
-    ir = rng.standard_normal(n) * np.exp(-t / 0.35)
-    ir = lp(ir, 5000); ir /= np.abs(ir).sum() / 40
+    ir = rng.standard_normal(n) * np.exp(-t / 0.4)
+    ir = lp(ir, 4500); ir /= np.abs(ir).sum() / 40
     return np.stack([fftconvolve(x[0], ir)[:x.shape[1]], fftconvolve(x[1], ir[::-1].copy())[:x.shape[1]]])
 
 
@@ -262,7 +230,7 @@ def sfx_track(events, total):
         k, t = e['type'], e['t']
         g = e.get('gain', 1.0)
         if k == 'whoosh':
-            add(buf, whoosh(), t - 0.32, 0.35 * g)        # peaks right on the cut
+            add(buf, whoosh(), t - 0.32, 0.22 * g)        # peaks right on the cut
         elif k == 'typing':
             st = t
             while st < e['until']:
