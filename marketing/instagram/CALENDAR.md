@@ -18,6 +18,7 @@ and the carousel moves to the next day. Reels reach non-followers, so they go ou
 | 2026-12-14 | Carousel | Herkenning | 5 dingen die je in december niet moet doen (`posts/2026-12-14-december-herkenning`) | https://www.instagram.com/p/Dg7VXEijD3w/ |
 | 2026-12-14 | Carousel | Kennis | Jaarafsluiting: 6 dingen vóór 1 januari (`posts/2026-12-14-jaarafsluiting`) | https://www.instagram.com/p/Dg7Va4bDBHA/ |
 | 2026-12-14 | Carousel | Kennis | Btw Q4: 31 januari binnen (`posts/2026-12-14-btw-q4`) | https://www.instagram.com/p/Dg7VhXuAOXK/ |
+| 2026-12-14 | Reel (pinned) | Product | Promo: alle functies op de beat (`posts/2026-12-14-promo-reel`, `reels/used/2026-12-14-promo.mp4`) | https://www.instagram.com/reel/Dg7ba6wKMwr/ |
 
 ## Planned
 
@@ -29,7 +30,7 @@ and the carousel moves to the next day. Reels reach non-followers, so they go ou
 | 2026-12-18 | Fri | Carousel | Herkenning | Zzp-bingo: hoeveel heb jij er dit jaar? | idea |
 | 2026-12-19 | Sat | Carousel | Kennis | KOR: wanneer kun je zonder btw factureren? (verify the 2027 threshold) | idea |
 | 2026-12-20 | Sun | Carousel | Herkenning | Wat je klant denkt dat je doet vs. wat je echt doet | idea |
-| 2026-12-21 | Mon | Reel | Product | Een factuur in 10 seconden (brief: `reels/briefs/2026-12-14-factuur-in-10-seconden.md`; posts as soon as it's recorded) | needs-reel |
+| 2026-12-21 | Mon | Reel | Product | Een factuur in 18 seconden: AI-factuur met stopwatch (recording already in hand; reuse the 2026-12-14 AI-factuur clip with the promo builder) | idea |
 | 2026-12-22 | Tue | Carousel | Kennis | Kilometers: zo houd je een rittenregistratie bij (verify the 2027 rate per km) | idea |
 | 2026-12-23 | Wed | Carousel | Geld | Waarom je zakelijk en privé gescheiden houdt | idea |
 | 2026-12-24 | Thu | Carousel | Herkenning | Je klant mailt op 24 december om 16:58 | idea |
