@@ -1,6 +1,6 @@
 {
   "account": "bigdogg.nl",
-  "approval": "required",
+  "approval": "auto",
   "post_days": [
     "Mon",
     "Tue",
