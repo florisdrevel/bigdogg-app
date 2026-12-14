@@ -100,7 +100,7 @@ STAKES |= {
     "gevaar", "waarschuwing", "spijt", "moet", "moeten", "hoeft", "hoef",
     "alleen", "zonder", "eigenlijk", "eerste", "deadline", "controle",
     "vergeten", "vergeet", "stoppen", "mist", "missen", "verplicht",
-    "ontbreekt", "afgekeurd",
+    "ontbreekt", "afgekeurd", "vóór",
 }
 SPOKEN_NUMBERS |= {
     "nul", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen",

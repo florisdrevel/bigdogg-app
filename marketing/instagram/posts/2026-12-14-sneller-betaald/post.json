@@ -1,0 +1,83 @@
+{
+  "format": "carousel",
+  "pillar": "Geld",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "Betaald worden",
+      "title": "Klant betaalt niet op tijd? Na *30 dagen* mag je rente rekenen.",
+      "sub": "Als je niets anders hebt afgesproken. Plus 5 manieren om sneller betaald te krijgen →"
+    },
+    {
+      "type": "list",
+      "tag": "Wat de wet zegt",
+      "title": "Zakelijke klanten",
+      "items": [
+        {
+          "n": "30",
+          "title": "Geen termijn afgesproken? Dan 30 dagen",
+          "detail": "Dat is de wettelijke betalingstermijn."
+        },
+        {
+          "n": "60",
+          "title": "Langer dan 60 dagen mag zelden",
+          "detail": "Alleen als het geen van beide partijen benadeelt."
+        },
+        {
+          "n": "%",
+          "title": "Te laat? Dan mag je wettelijke handelsrente rekenen",
+          "detail": "Vanaf de dag na de vervaldatum."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "tag": "Sneller betaald",
+      "title": "Zo krijg je je geld eerder",
+      "items": [
+        {
+          "n": "1",
+          "title": "Factureer direct na het werk",
+          "detail": "Elke dag wachten is een dag later betaald."
+        },
+        {
+          "n": "2",
+          "title": "Zet een harde datum op je factuur",
+          "detail": "Niet 'binnen 30 dagen', maar 'uiterlijk 15 januari'."
+        },
+        {
+          "n": "3",
+          "title": "Spreek 14 dagen af",
+          "detail": "Heel normaal, en het staat gewoon in je offerte."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "tag": "Sneller betaald",
+      "title": "En verder",
+      "items": [
+        {
+          "n": "4",
+          "title": "Maak betalen makkelijk",
+          "detail": "Een iDEAL-link of QR-code op de factuur. Eén tik en klaar."
+        },
+        {
+          "n": "5",
+          "title": "Stuur meteen na de vervaldatum een herinnering",
+          "detail": "Vriendelijk en kort. De meeste klanten zijn het gewoon vergeten."
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "tag": "Betaald worden",
+      "title": "Je klant betaalt met *iDEAL*, direct vanaf je factuur.",
+      "ticks": [
+        "iDEAL of creditcard via Stripe",
+        "QR-code op je factuur",
+        "Betalingen automatisch gemarkeerd"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "format": "carousel",
+  "pillar": "Kennis",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "Btw-aangifte Q4",
+      "title": "Je btw over Q4 moet op *31 januari* binnen zijn",
+      "sub": "Aangifte én betaling. Zo ben je op tijd klaar →"
+    },
+    {
+      "type": "list",
+      "tag": "Wat moet je weten?",
+      "title": "De deadline",
+      "items": [
+        { "n": "31/1", "title": "Aangifte en betaling over Q4 2026", "detail": "Uiterlijk 31 januari 2027 binnen bij de Belastingdienst." },
+        { "n": "€", "title": "De betaling telt pas als hij is bijgeschreven", "detail": "Niet als je hem hebt verstuurd. Betaal dus een paar dagen eerder." },
+        { "n": "0", "title": "Niets te betalen? Toch aangifte doen", "detail": "Te laat kan een boete opleveren." }
+      ]
+    },
+    {
+      "type": "list",
+      "tag": "Stappenplan",
+      "title": "In 4 stappen klaar",
+      "items": [
+        { "n": "1", "title": "Check of je facturen van okt–dec zijn verstuurd" },
+        { "n": "2", "title": "Verzamel je inkoopfacturen en bonnen", "detail": "De btw daarop trek je af als voorbelasting." },
+        { "n": "3", "title": "Zet btw op verkoop en inkoop tegenover elkaar", "detail": "Het verschil betaal je, of krijg je terug." },
+        { "n": "4", "title": "Doe aangifte in Mijn Belastingdienst Zakelijk" }
+      ]
+    },
+    {
+      "type": "cta",
+      "tag": "Nooit meer rekenen",
+      "title": "Je btw-rapport in *één klik*.",
+      "ticks": ["Kwartaal-btw-rapport als PDF", "Btw op bonnetjes automatisch herkend", "Klaar voor de Belastingdienst"]
+    }
+  ]
+}

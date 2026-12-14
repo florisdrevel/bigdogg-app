@@ -1,0 +1,61 @@
+{
+  "format": "carousel",
+  "pillar": "Herkenning",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "Herkenbaar?",
+      "title": "5 dingen die jij als zzp'er in *december* niet moet doen",
+      "sub": "Nummer 3 doen we allemaal. Swipe →"
+    },
+    {
+      "type": "list",
+      "tag": "December",
+      "title": "Herken je deze?",
+      "items": [
+        {
+          "n": "1",
+          "title": "Je belooft dat je administratie vóór de kerst af is",
+          "detail": "Net als vorig jaar."
+        },
+        {
+          "n": "2",
+          "title": "Je zoekt een bonnetje van maart",
+          "detail": "In je mail. In je jaszak. In de auto."
+        },
+        {
+          "n": "3",
+          "title": "Je schuift de btw-aangifte door naar januari",
+          "detail": "Deadline is 31 januari, dus het kan nog net."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "tag": "December",
+      "title": "En natuurlijk",
+      "items": [
+        {
+          "n": "4",
+          "title": "Je vraagt je af of je die laptop nog snel moet kopen",
+          "detail": "'Voor de aftrek.' Reken het eerst even na."
+        },
+        {
+          "n": "5",
+          "title": "Je zweert: volgend jaar houd ik alles bij",
+          "detail": "Elke maand. Echt."
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "tag": "Volgend jaar wél",
+      "title": "Je administratie in *een paar minuten* per week.",
+      "ticks": [
+        "Bonnetje fotograferen, AI doet de rest",
+        "Btw-rapport met één klik",
+        "Uren en kilometers bijhouden"
+      ]
+    }
+  ]
+}

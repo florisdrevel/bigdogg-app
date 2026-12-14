@@ -1,0 +1,66 @@
+{
+  "format": "carousel",
+  "pillar": "Kennis",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "Jaarafsluiting",
+      "title": "Doe deze *6 dingen* vóór 1 januari",
+      "sub": "Dan begin je 2027 zonder administratie-achterstand. Swipe →"
+    },
+    {
+      "type": "list",
+      "tag": "Checklist",
+      "title": "Je omzet",
+      "items": [
+        {
+          "n": "1",
+          "title": "Verstuur je laatste facturen",
+          "detail": "Ook voor het werk van deze maand."
+        },
+        {
+          "n": "2",
+          "title": "Loop je openstaande facturen na",
+          "detail": "Stuur herinneringen vóór de feestdagen."
+        },
+        {
+          "n": "3",
+          "title": "Verzamel al je bonnetjes",
+          "detail": "Ook die in je mail en je jaszak."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "tag": "Checklist",
+      "title": "Je aftrekposten",
+      "items": [
+        {
+          "n": "4",
+          "title": "Tel je uren",
+          "detail": "1.225 uur per jaar is de grens voor de zelfstandigenaftrek."
+        },
+        {
+          "n": "5",
+          "title": "Werk je kilometers bij",
+          "detail": "Zakelijke ritten met je privéauto zijn aftrekbaar."
+        },
+        {
+          "n": "6",
+          "title": "Bewaar alles 7 jaar",
+          "detail": "Dat is de wettelijke bewaarplicht."
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "tag": "Volgend jaar makkelijker",
+      "title": "BigDogg houdt het *hele jaar* bij.",
+      "ticks": [
+        "Urenregistratie voor de 1.225 uur",
+        "Kilometers als aftrekpost",
+        "Jaarrapport met AI-belastingtips"
+      ]
+    }
+  ]
+}

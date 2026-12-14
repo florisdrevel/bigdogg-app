@@ -2,8 +2,8 @@
 
 Claude runs the account through the Windsor.ai for Social Media plugin, on two scheduled tasks:
 
-- **Daily (Mon–Fri):** reply to new comments. On post days (`config.json` → `post_days`), draft or
-  render the next post from `CALENDAR.md` and publish it.
+- **Daily (every day, 07:35 Amsterdam):** reply to new DMs and comments, then draft or render the next
+  post from `CALENDAR.md` and publish it. One post a day (`config.json` → `post_days`).
 - **Weekly (Sunday evening):** 7-day report on reach, saves, shares and follower growth, plus link clicks
   if they show up. Then adjust the pillar mix and plan the next two weeks in `CALENDAR.md`.
 

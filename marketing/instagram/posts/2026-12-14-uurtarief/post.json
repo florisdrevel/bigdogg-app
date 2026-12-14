@@ -1,0 +1,49 @@
+{
+  "format": "carousel",
+  "pillar": "Geld",
+  "slides": [
+    {
+      "type": "cover",
+      "tag": "Uurtarief",
+      "title": "Reken je je uurtarief zo? Dan vraag je *€22 te weinig*.",
+      "sub": "De fout die veel startende zzp'ers maken, en de som die wél klopt →"
+    },
+    {
+      "type": "text",
+      "tag": "De fout",
+      "title": "Delen door 2.080 uur",
+      "paragraphs": [
+        "Je wilt €60.000 per jaar verdienen. Je deelt door 52 weken × 40 uur = 2.080 uur.",
+        "Uitkomst: €28,85 per uur. Klinkt prima.",
+        "Alleen ga je die 2.080 uur nooit factureren."
+      ]
+    },
+    {
+      "type": "list",
+      "tag": "Rekenvoorbeeld",
+      "title": "Hoeveel uur factureer je echt?",
+      "items": [
+        { "n": "−8", "title": "Weken vakantie en feestdagen" },
+        { "n": "−2", "title": "Weken ziek" },
+        { "n": "32", "title": "Declarabele uren per week", "detail": "Eén dag per week gaat op aan administratie, offertes en klanten zoeken." },
+        { "n": "1.344", "title": "Uren die je echt factureert", "detail": "42 weken × 32 uur." }
+      ]
+    },
+    {
+      "type": "text",
+      "tag": "De som die wél klopt",
+      "title": "€50,60 per uur",
+      "paragraphs": [
+        "€60.000 gewenste winst + €8.000 zakelijke kosten = €68.000.",
+        "€68.000 ÷ 1.344 uur = €50,60 per uur, exclusief btw.",
+        "Dat is €21,75 meer dan de eerste som. Per uur."
+      ]
+    },
+    {
+      "type": "cta",
+      "tag": "Meer uren om te factureren",
+      "title": "Minder tijd kwijt aan *administratie*.",
+      "ticks": ["Facturen maken met AI", "Bonnetjes fotograferen, AI doet de rest", "Urenregistratie ingebouwd"]
+    }
+  ]
+}
