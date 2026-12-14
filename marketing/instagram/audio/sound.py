@@ -247,16 +247,32 @@ def sfx_track(events, total):
     return buf[:, :int(total * SR)]
 
 
+def load_track(path, start, dur):
+    """Decode a section of a music file (any format ffmpeg reads) to float stereo at SR."""
+    import subprocess
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), '-t', str(dur), '-i', path,
+                          '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).T.copy()
+
+
 def mix(events_path, out):
+    """events: duration, sfx, and either music {file, start, gain} or end_bar for the built-in theme."""
     ev = json.loads(open(events_path).read())
-    mus = theme(ev['end_bar'])
     total = ev['duration']
     music = np.zeros((2, int(total * SR)))
+    if 'music' in ev:
+        m = ev['music']
+        mus = load_track(m['file'], m['start'], total)
+        mus = mus / max(np.abs(mus).max(), 1e-9) * m.get('gain', 0.8)
+        fin = int(0.02 * SR); mus[:, :fin] *= np.linspace(0, 1, fin)
+    else:
+        mus = 0.8 * theme(ev['end_bar'])
     n = min(music.shape[1], mus.shape[1]); music[:, :n] = mus[:, :n]
-    fade = int(0.4 * SR); music[:, -fade:] *= np.linspace(1, 0, fade)
-    out_sig = 0.8 * music + sfx_track(ev.get('sfx', []), total)
-    out_sig = np.tanh(out_sig / max(np.abs(out_sig).max(), 1e-9) * 1.3) * 0.89
-    wavfile.write(out, SR, (out_sig.T * 32767).astype(np.int16))
+    fade = int(1.2 * SR); music[:, -fade:] *= np.linspace(1, 0, fade) ** 1.5
+    out_sig = music + sfx_track(ev.get('sfx', []), total)
+    a = np.abs(out_sig)                               # soft limiter: peaks above 0.7 squeeze under 0.89
+    out_sig = np.where(a > 0.7, np.sign(out_sig) * (0.7 + 0.19 * np.tanh((a - 0.7) / 0.19)), out_sig)
+    wavfile.write(out, SR, (np.clip(out_sig, -1, 1).T * 32767).astype(np.int16))
     print('ok', out, f'{total:.2f}s')
 
 
