@@ -46,8 +46,11 @@ BigDogg is a finance brand: one wrong tax fact costs more trust than ten good po
 - **Carousel** (default): 4–7 slides, rendered with `render.js` from `posts/<date>-<slug>/post.json`.
   Slide types: `cover`, `list`, `text`, `cta`. Wrap a word in `*stars*` to show it in gold. Always end with
   a `cta` slide. If render.js reports overflow, shorten the text.
-- **Reel**: from a screen recording in `reels/inbox/`. Caption carries the hook in its first line. After
-  publishing, move the file to `reels/used/`.
+- **Reel**: from a screen recording in `reels/inbox/`, matched to its brief in `reels/briefs/`. A recording in
+  the inbox goes out on the next run, ahead of the planned carousel. Before posting, burn in the brief's
+  on-screen cards with ffmpeg `drawtext` (Plus Jakarta Sans from `assets/fonts`, inside the safe zone, at the
+  brief's timings), check a few frames with ffprobe/ffmpeg screenshots, and commit the edited file so its raw
+  URL exists. Use the brief's caption. After publishing, move the file to `reels/used/`.
 
 ## Captions
 

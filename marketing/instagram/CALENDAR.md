@@ -5,6 +5,8 @@ One post every day. The daily task publishes the first row whose date is today o
 
 Status: `idea` → `ready` (post.json + caption.md exist) → `published` (with the post's link).
 `needs-reel` means it's waiting for a recording in `reels/inbox/`; if none is there, skip it and take the next row.
+A recording in `reels/inbox/` jumps the queue: the next run posts that Reel instead of the planned carousel,
+and the carousel moves to the next day. Reels reach non-followers, so they go out as soon as they're recorded.
 
 ## Published
 
@@ -27,7 +29,7 @@ Status: `idea` → `ready` (post.json + caption.md exist) → `published` (with 
 | 2026-12-18 | Fri | Carousel | Herkenning | Zzp-bingo: hoeveel heb jij er dit jaar? | idea |
 | 2026-12-19 | Sat | Carousel | Kennis | KOR: wanneer kun je zonder btw factureren? (verify the 2027 threshold) | idea |
 | 2026-12-20 | Sun | Carousel | Herkenning | Wat je klant denkt dat je doet vs. wat je echt doet | idea |
-| 2026-12-21 | Mon | Reel | Product | Een factuur maken met AI in seconden | needs-reel |
+| 2026-12-21 | Mon | Reel | Product | Een factuur in 10 seconden (brief: `reels/briefs/2026-12-14-factuur-in-10-seconden.md`; posts as soon as it's recorded) | needs-reel |
 | 2026-12-22 | Tue | Carousel | Kennis | Kilometers: zo houd je een rittenregistratie bij (verify the 2027 rate per km) | idea |
 | 2026-12-23 | Wed | Carousel | Geld | Waarom je zakelijk en privé gescheiden houdt | idea |
 | 2026-12-24 | Thu | Carousel | Herkenning | Je klant mailt op 24 december om 16:58 | idea |
