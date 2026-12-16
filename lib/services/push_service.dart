@@ -124,6 +124,8 @@ class PushService {
   static Future<void> unregisterFromBackend() async {
     await _ready();
     if (!_initialized || kIsWeb) return;
+    _tokenRefreshSub?.cancel();
+    _tokenRefreshSub = null;
     final messaging = FirebaseMessaging.instance;
     try {
       final token = await messaging.getToken();
