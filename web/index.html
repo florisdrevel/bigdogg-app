@@ -14,16 +14,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <!-- ─── Primary SEO ────────────────────────────────────── -->
-  <title>BigDogg — Boekhouden voor ZZP'ers | Beter & Goedkoper dan Moneybird</title>
-  <meta name="description" content="BigDogg is het slimste boekhoudprogramma voor ZZP'ers. AI facturen genereren, BTW aangifte PDF, Stripe betaallinks. Goedkoper dan Moneybird en e-Boekhouden. Probeer 30 dagen gratis — geen creditcard nodig.">
-  <meta name="keywords" content="boekhouden zzp, boekhoudprogramma zzp, moneybird alternatief, moneybird goedkoper, e-boekhouden alternatief, tellow alternatief, bunni alternatief, exact online alternatief, facturen maken zzp, btw aangifte zzp, ai facturen, urenregistratie zzp, gratis boekhouden zzp, goedkoop boekhoudprogramma, zzp administratie, facturatie software zzp, betaallink factuur, stripe zzp">
+  <title>BigDogg — Boekhoudprogramma voor zzp'ers met AI-facturen | €9,99 per maand</title>
+  <meta name="description" content="Boekhoudprogramma voor zzp'ers: maak een factuur uit één zin met AI, BTW-overzicht per kwartaal, bankkoppeling en iDEAL-betaallinks. €9,99 per maand, 30 dagen gratis, geen creditcard nodig.">
   <meta name="author" content="BigDogg">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://bigdogg.nl/">
 
   <!-- ─── Open Graph (Facebook, LinkedIn) ────────────────── -->
   <meta property="og:title" content="BigDogg — Slim boekhouden voor ZZP'ers">
-  <meta property="og:description" content="AI facturen, BTW aangifte PDF, betaallinks op je factuur. €9,99/maand. 30 dagen gratis. Goedkoper dan Moneybird.">
+  <meta property="og:description" content="Factuur uit één zin met AI, BTW-overzicht per kwartaal, betaallinks op je factuur. €9,99 per maand. 30 dagen gratis.">
   <meta property="og:image" content="https://bigdogg.nl/icons/Icon-512.png">
   <meta property="og:url" content="https://bigdogg.nl">
   <meta property="og:type" content="website">
@@ -130,6 +129,34 @@
     @keyframes bd-spin {
       to { transform: rotate(360deg); }
     }
+    /* Crawlable copy of the landing page. Flutter draws the real page on a
+       canvas, which search engines cannot read, so the same content lives
+       here as plain HTML. It sits behind the Flutter view once the app has
+       loaded, and is what visitors without JavaScript see. */
+    #seo-landing {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+      color: #1B3A4B;
+      line-height: 1.55;
+    }
+    #seo-landing .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 48px; }
+    #seo-landing h1 { font-size: 34px; line-height: 1.15; margin: 8px 0 16px; }
+    #seo-landing h2 { font-size: 22px; margin: 36px 0 10px; }
+    #seo-landing h3 { font-size: 16px; margin: 18px 0 4px; }
+    #seo-landing p, #seo-landing li { font-size: 15px; color: #4A6572; }
+    #seo-landing a { color: #1B3A4B; }
+    #seo-landing .cta {
+      display: inline-block; margin-top: 8px; padding: 12px 22px;
+      background: #1B3A4B; color: #fff; border-radius: 10px;
+      text-decoration: none; font-weight: 700;
+    }
+    #seo-landing nav a, #seo-landing footer a { margin-right: 16px; }
+    #seo-landing footer { margin-top: 40px; font-size: 13px; color: #8FA8B4; }
   </style>
 
   <!-- ─── Structured data (SoftwareApplication) ──────────── -->
@@ -164,15 +191,15 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Is BigDogg goedkoper dan Moneybird?",
+        "name": "Wat kost BigDogg?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Ja. BigDogg kost €9,99 per maand, Moneybird begint bij €14 per maand. Bovendien heeft BigDogg AI facturen en betaallinks die Moneybird niet heeft."
+          "text": "€9,99 per maand bij jaarlijkse betaling (€119,88 per jaar) of €11,99 per maand bij maandelijkse betaling. Onbeperkt facturen en offertes, AI-facturen, BTW-overzicht per kwartaal, bankkoppeling, bonnen scannen en iDEAL-betaallinks zitten erin. De eerste 30 dagen zijn gratis, zonder creditcard."
         }
       },
       {
         "@type": "Question",
-        "name": "Kan ik overstappen van e-Boekhouden naar BigDogg?",
+        "name": "Kan ik overstappen van een ander boekhoudprogramma naar BigDogg?",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "Ja. Je kunt historische facturen en kosten importeren via PDF. BigDogg leest ze automatisch in met AI."
@@ -199,6 +226,81 @@
   </script>
 </head>
 <body>
+  <noscript>
+    <style>
+      #app-loader { display: none; }
+      #seo-landing { position: static; height: auto; overflow: visible; z-index: auto; }
+    </style>
+  </noscript>
+
+  <main id="seo-landing">
+    <div class="wrap">
+      <nav>
+        <a href="/">BigDogg</a>
+        <a href="/#/register">Start gratis</a>
+        <a href="/#/login">Inloggen</a>
+        <a href="/moneybird-alternatief/">Overstappen van Moneybird</a>
+        <a href="/rompslomp-alternatief/">Overstappen van Rompslomp</a>
+      </nav>
+
+      <p>30 dagen gratis · geen creditcard</p>
+      <h1>Boekhoudprogramma voor zzp'ers: minder tijd kwijt aan je boekhouding, meer aan ondernemen</h1>
+      <p>Facturen, BTW en uren op één plek, met AI die het zware werk doet. Vanaf €9,99 per maand. Gemaakt in Nederland, data in de EU.</p>
+      <a class="cta" href="/#/register">Start 30 dagen gratis</a>
+
+      <h2>Wat BigDogg anders doet</h2>
+      <h3>Een factuur uit één zin</h3>
+      <p>Typ kort wat je deed, bijvoorbeeld "5 dagen coaching voor ToraTora". BigDogg maakt de factuur compleet, met de juiste BTW, klantgegevens en je eigen logo.</p>
+      <h3>Jaarrapport met tips voor aftrekposten</h3>
+      <p>Aan het eind van het jaar krijg je een compleet rapport met suggesties voor aftrekposten op basis van je eigen cijfers.</p>
+      <h3>Overstappen in 5 minuten</h3>
+      <p>Sleep je oude facturen en bonnen erin, uit je vorige boekhoudpakket, van je boekhouder of als PDF. AI leest bedragen, BTW en datums en zet alles op de juiste plek.</p>
+
+      <h2>Alles wat een zzp'er nodig heeft</h2>
+      <ul>
+        <li>Onbeperkt facturen en offertes, offertes omzetten naar facturen</li>
+        <li>BTW-overzicht per kwartaal</li>
+        <li>iDEAL- en creditcard-betaallinks op je factuur, via Stripe</li>
+        <li>Bankkoppeling via TrueLayer en bonnen scannen met AI</li>
+        <li>Urenregistratie met urencriterium-tracker (1.225 uur)</li>
+        <li>Investeringen en afschrijvingen automatisch berekend</li>
+        <li>Accountantsportaal: geef je boekhouder veilig toegang</li>
+        <li>Klanten vullen zelf hun gegevens in</li>
+      </ul>
+
+      <h2>Hulp van een mens, geen ticketsysteem</h2>
+      <p>Kom je er via e-mail niet uit? Dan belt Florean, de oprichter van BigDogg, zelf met je via een videogesprek. Mail naar <a href="mailto:info@bigdogg.nl">info@bigdogg.nl</a>.</p>
+
+      <h2>Prijs: één plan, alles inbegrepen</h2>
+      <p>€9,99 per maand bij jaarlijkse betaling (€119,88 per jaar) of €11,99 per maand bij maandelijkse betaling. De eerste 30 dagen zijn gratis, je hebt geen creditcard nodig en je kunt altijd opzeggen.</p>
+      <p>Nodig andere zzp'ers uit: per 2 aanmeldingen krijg je 1 maand gratis, tot 3 maanden.</p>
+      <a class="cta" href="/#/register">Start gratis</a>
+
+      <h2>Veelgestelde vragen</h2>
+      <h3>Wat kost BigDogg?</h3>
+      <p>€9,99 per maand bij jaarlijkse betaling (€119,88 per jaar) of €11,99 per maand bij maandelijkse betaling. Onbeperkt facturen en offertes, AI-facturen, BTW-overzicht per kwartaal, bankkoppeling, bonnen scannen en iDEAL-betaallinks zitten erin. De eerste 30 dagen zijn gratis, zonder creditcard.</p>
+      <h3>Kan ik overstappen van een ander boekhoudprogramma naar BigDogg?</h3>
+      <p>Ja. Je kunt historische facturen en kosten importeren via PDF. BigDogg leest ze automatisch in met AI.</p>
+      <h3>Heeft BigDogg een gratis proefperiode?</h3>
+      <p>Ja, 30 dagen gratis. Geen creditcard nodig.</p>
+      <h3>Kan ik met BigDogg mijn BTW aangifte doen?</h3>
+      <p>BigDogg genereert een BTW aangifte PDF per kwartaal die je kunt indienen bij de Belastingdienst.</p>
+
+      <h2>Ook als app</h2>
+      <p><a href="https://play.google.com/store/apps/details?id=nl.bigdogg.app">BigDogg in Google Play</a>. Op iPhone en iPad zet je BigDogg via Safari op je beginscherm.</p>
+
+      <footer>
+        <nav>
+          <a href="/privacy.html">Privacybeleid</a>
+          <a href="/moneybird-alternatief/">Moneybird alternatief</a>
+          <a href="/rompslomp-alternatief/">Rompslomp alternatief</a>
+          <a href="mailto:info@bigdogg.nl">Contact</a>
+        </nav>
+        <p>© 2026 BigDogg · Boekhouden voor Nederlandse zzp'ers</p>
+      </footer>
+    </div>
+  </main>
+
   <div id="app-loader">
     <img src="splash_logo.png" alt="BigDogg" />
     <div class="spinner"></div>
@@ -216,7 +318,14 @@
           if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
         }, 500);
       };
-      window.addEventListener('flutter-first-frame', hide);
+      window.addEventListener('flutter-first-frame', function () {
+        var seo = document.getElementById('seo-landing');
+        if (seo) {
+          seo.setAttribute('aria-hidden', 'true');
+          seo.setAttribute('inert', '');
+        }
+        hide();
+      });
       setTimeout(hide, 8000);
     })();
   </script>
