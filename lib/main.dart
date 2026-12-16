@@ -101,19 +101,39 @@ class _DeferredLoader extends StatelessWidget {
 
 /// Wraps a deferred-library load + builder in a FutureBuilder so the
 /// route renders a loader until the chunk is in memory.
-class _Deferred extends StatelessWidget {
+class _Deferred extends StatefulWidget {
   final Future<void> Function() load;
   final Widget Function() builder;
   const _Deferred({required this.load, required this.builder});
+
+  @override
+  State<_Deferred> createState() => _DeferredState();
+}
+
+class _DeferredState extends State<_Deferred> {
+  late Future<void> _loaded = widget.load();
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<void>(
-      future: load(),
+      future: _loaded,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.done) {
-          return builder();
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const _DeferredLoader();
         }
-        return const _DeferredLoader();
+        if (snapshot.hasError) {
+          return Scaffold(
+            backgroundColor: BigDoggTheme.lightBg,
+            body: Center(
+              child: IconButton(
+                icon: const Icon(Icons.refresh_rounded,
+                    color: BigDoggTheme.teal800, size: 32),
+                onPressed: () => setState(() => _loaded = widget.load()),
+              ),
+            ),
+          );
+        }
+        return widget.builder();
       },
     );
   }
