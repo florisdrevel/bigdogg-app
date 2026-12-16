@@ -181,23 +181,23 @@ void main() {
   });
 
   group('logout', () {
-    test('notifies the backend and still clears when it fails', () async {
-      final token = _jwt();
+    test('clears the session offline and keeps device prefs', () async {
       SharedPreferences.setMockInitialValues({
-        'access_token': token,
+        'access_token': _jwt(),
+        'user_id': 'user-a',
+        'cache:invoices_list': '{}',
         'theme': 'dark',
       });
       await withMock(
         () => AuthService.logout(),
         (_) => throw http.ClientException('offline'),
       );
-      await Future<void>.delayed(Duration.zero);
-      final logoutCall =
-          requests.where((r) => r.url.path == '/api/v1/auth/logout');
-      expect(logoutCall, hasLength(1));
-      expect(logoutCall.single.headers['Authorization'], 'Bearer $token');
+      expect(requests.where((r) => r.url.path == '/api/v1/auth/logout'),
+          isEmpty);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('access_token'), isNull);
+      expect(prefs.getString('user_id'), isNull);
+      expect(prefs.getString('cache:invoices_list'), isNull);
       expect(prefs.getString('theme'), 'dark');
     });
   });

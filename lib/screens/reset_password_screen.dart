@@ -104,7 +104,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       // The recovery session is only needed for the update; don't leave it
       // behind in this browser. The app's own login is separate.
       try {
-        await Supabase.instance.client.auth.signOut(scope: SignOutScope.local);
+        await Supabase.instance.client.auth
+            .signOut(scope: SignOutScope.local)
+            .timeout(const Duration(seconds: 5));
       } catch (_) {}
       await Future.delayed(const Duration(seconds: 2));
       if (mounted) context.go('/login');

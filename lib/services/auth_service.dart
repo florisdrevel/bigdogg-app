@@ -379,20 +379,10 @@ class AuthService {
 
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('access_token');
     // Best-effort and time-boxed: a dead network or an already-expired
     // session must never keep the user from logging out.
     await PushService.unregisterFromBackend()
         .timeout(const Duration(seconds: 8), onTimeout: () {});
-    if (token != null && token.isNotEmpty) {
-      unawaited(http
-          .post(
-            Uri.parse('$baseUrl/api/v1/auth/logout'),
-            headers: {'Authorization': 'Bearer $token'},
-          )
-          .timeout(const Duration(seconds: 5))
-          .then((_) {}, onError: (_) {}));
-    }
     await _clearAccountData();
     // Snapshot the device-level prefs, clear everything (tokens, user
     // info, cached per-account flags), then restore the device prefs.
