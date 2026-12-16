@@ -126,7 +126,7 @@ class OverviewService {
     final token = await _getToken();
     try {
       final response = await http.head(
-        Uri.parse('$baseUrl/api/v1/reports/annual/pdf?token=$token&year=$year&lang=en'),
+        Uri.parse('$baseUrl/api/v1/reports/annual/pdf?year=$year&lang=en'),
         headers: {
           'Authorization': 'Bearer $token',
         },

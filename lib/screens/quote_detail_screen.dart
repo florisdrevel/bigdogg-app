@@ -67,11 +67,12 @@ class _QuoteDetailScreenState extends State<QuoteDetailScreen> {
   }
 
   Future<void> _downloadPdf(bool isNl) async {
-    final token = await QuotesService.getToken();
-    if (token == null) return;
-    final url =
-        '${ApiConfig.baseUrl}/api/v1/quotes/${widget.quoteId}/pdf?token=$token';
-    await openPdfInApp(context, url: url, filename: 'bigdogg-offerte.pdf', isNl: isNl);
+    final url = '${ApiConfig.baseUrl}/api/v1/quotes/${widget.quoteId}/pdf';
+    await openPdfInApp(context,
+        url: url,
+        scope: 'quote_pdf:${widget.quoteId}',
+        filename: 'bigdogg-offerte.pdf',
+        isNl: isNl);
   }
 
   Future<void> _sendEmail(bool isNl) async {

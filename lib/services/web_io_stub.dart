@@ -48,6 +48,10 @@ Future<void> openPdfFile(String filename, Uint8List bytes) async {
 
 String getUserAgent() => '';
 
+PendingWindow? openPendingWindow() => null;
+
+void stripUrlQueryParam(String name) {}
+
 // Native builds are already an installed app — nothing to nudge.
 bool isStandaloneWebApp() => true;
 
