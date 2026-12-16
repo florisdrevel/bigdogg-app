@@ -83,12 +83,18 @@ class PushService {
 
       // If Firebase rotates the token mid-session, re-register
       // automatically so the device keeps receiving pushes.
+      // Read the access token when the refresh fires, not at subscribe
+      // time: after a logout (which deletes the FCM token and so can
+      // trigger a refresh) the old user's token must not be used.
       messaging.onTokenRefresh.listen((newToken) async {
         try {
+          final liveToken =
+              (await SharedPreferences.getInstance()).getString('access_token');
+          if (liveToken == null) return;
           await http.post(
             Uri.parse('${ApiConfig.baseUrl}/api/v1/devices/register-fcm-token'),
             headers: {
-              'Authorization': 'Bearer $accessToken',
+              'Authorization': 'Bearer $liveToken',
               'Content-Type': 'application/json',
             },
             body: jsonEncode({'token': newToken, 'platform': _platformLabel()}),
@@ -102,31 +108,36 @@ class PushService {
   }
 
   static Future<void> unregisterFromBackend() async {
-    if (!_initialized) return;
+    if (!_initialized || kIsWeb) return;
+    final messaging = FirebaseMessaging.instance;
     try {
-      final messaging = FirebaseMessaging.instance;
       final token = await messaging.getToken();
-      if (token == null) return;
-
       final prefs = await SharedPreferences.getInstance();
       final accessToken = prefs.getString('access_token');
-      if (accessToken == null) return;
-
-      await http.delete(
-        Uri.parse('${ApiConfig.baseUrl}/api/v1/devices/fcm-token'),
-        headers: {
-          'Authorization': 'Bearer $accessToken',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({'token': token}),
-      );
-
-      // Drop the local token entirely so the next login on this device
-      // gets a fresh one and doesn't see the previous user's pushes.
-      await messaging.deleteToken();
+      if (token != null && accessToken != null) {
+        await http
+            .delete(
+              Uri.parse('${ApiConfig.baseUrl}/api/v1/devices/fcm-token'),
+              headers: {
+                'Authorization': 'Bearer $accessToken',
+                'Content-Type': 'application/json',
+              },
+              body: jsonEncode({'token': token}),
+            )
+            .timeout(const Duration(seconds: 5));
+      }
     } catch (e) {
       // ignore: avoid_print
       print('[push] unregister failed: $e');
+    }
+    // Drop the local token entirely, even when the backend call failed
+    // (expired session, offline), so the next login on this device gets a
+    // fresh one and doesn't see the previous user's pushes.
+    try {
+      await messaging.deleteToken();
+    } catch (e) {
+      // ignore: avoid_print
+      print('[push] deleteToken failed: $e');
     }
   }
 

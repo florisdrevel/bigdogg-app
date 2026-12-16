@@ -53,8 +53,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _importingStatement = false;
   bool _parsingStatement = false;
 
+  final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  bool _obscureCurrent = true;
   bool _obscureNew = true;
   bool _obscureConfirm = true;
   bool _changingPassword = false;
@@ -506,6 +508,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void dispose() {
+    _currentPasswordController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -985,52 +988,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _changePassword(bool isNl) async {
     setState(() { _passwordError = null; _passwordSuccess = null; });
+    final currentPw = _currentPasswordController.text;
     final newPw = _newPasswordController.text;
     final confirmPw = _confirmPasswordController.text;
+    if (currentPw.isEmpty) { setState(() => _passwordError = isNl ? 'Vul je huidige wachtwoord in' : 'Enter your current password'); return; }
     if (newPw.isEmpty) { setState(() => _passwordError = isNl ? 'Vul een nieuw wachtwoord in' : 'Enter a new password'); return; }
     if (!_pwHasLength) { setState(() => _passwordError = isNl ? 'Minimaal 8 tekens' : 'At least 8 characters'); return; }
     if (!_pwHasUpper) { setState(() => _passwordError = isNl ? 'Minimaal één hoofdletter' : 'At least one uppercase letter'); return; }
     if (!_pwHasNumber) { setState(() => _passwordError = isNl ? 'Minimaal één cijfer' : 'At least one number'); return; }
     if (newPw != confirmPw) { setState(() => _passwordError = isNl ? 'Wachtwoorden komen niet overeen' : 'Passwords do not match'); return; }
     setState(() => _changingPassword = true);
-    final result = await AuthService.changePassword(newPw);
+    final result = await AuthService.changePassword(currentPw, newPw, isNl: isNl);
+    if (!mounted) return;
     setState(() {
       _changingPassword = false;
-      if (result['success']) {
+      if (result['success'] == true) {
         _passwordSuccess = isNl ? 'Wachtwoord gewijzigd' : 'Password changed successfully';
+        _currentPasswordController.clear();
         _newPasswordController.clear();
         _confirmPasswordController.clear();
       } else {
-        _passwordError = result['message'];
+        final message = result['message'];
+        _passwordError = message is String && message.isNotEmpty
+            ? message
+            : (isNl ? 'Wachtwoord wijzigen mislukt' : 'Failed to change password');
       }
     });
   }
 
   Future<void> _deleteAccount(bool isNl) async {
-    final confirm = await showDialog<bool>(
+    final currentPassword = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(isNl ? 'Account verwijderen' : 'Delete account'),
-        content: Text(isNl
-            ? 'Weet je zeker dat je je account wilt verwijderen? Al je gegevens worden permanent verwijderd. Dit kan niet ongedaan worden gemaakt.'
-            : 'Are you sure you want to delete your account? All your data will be permanently deleted. This cannot be undone.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(isNl ? 'Annuleren' : 'Cancel')),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: BigDoggTheme.error),
-            child: Text(isNl ? 'Verwijderen' : 'Delete', style: const TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
+      builder: (context) => _DeleteAccountDialog(isNl: isNl),
     );
-    if (confirm == true && mounted) {
-      final result = await AuthService.deleteAccount();
-      if (result['success'] && mounted) {
+    if (currentPassword != null && currentPassword.isNotEmpty && mounted) {
+      final result = await AuthService.deleteAccount(currentPassword, isNl: isNl);
+      if (!mounted) return;
+      if (result['success'] == true) {
         context.go('/');
-      } else if (mounted) {
+      } else {
+        final message = result['message'];
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(result['message'] ?? (isNl ? 'Verwijderen mislukt' : 'Delete failed')),
+          content: Text(message is String && message.isNotEmpty
+              ? message
+              : (isNl ? 'Verwijderen mislukt' : 'Delete failed')),
           backgroundColor: BigDoggTheme.error,
         ));
       }
@@ -1971,6 +1972,18 @@ For questions: info@bigdogg.nl''';
                     decoration: BoxDecoration(color: BigDoggTheme.successBg, borderRadius: BorderRadius.circular(8)),
                     child: Text(_passwordSuccess!, style: const TextStyle(color: BigDoggTheme.success, fontSize: 13))),
               TextField(
+                controller: _currentPasswordController, obscureText: _obscureCurrent,
+                autofillHints: const [AutofillHints.password],
+                decoration: InputDecoration(
+                  labelText: isNl ? 'Huidig wachtwoord' : 'Current password',
+                  suffixIcon: ExcludeFocus(child: IconButton(
+                    icon: Icon(_obscureCurrent ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    onPressed: () => setState(() => _obscureCurrent = !_obscureCurrent),
+                  )),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
                 controller: _newPasswordController, obscureText: _obscureNew, onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: isNl ? 'Nieuw wachtwoord' : 'New password',
@@ -2596,6 +2609,72 @@ For questions: info@bigdogg.nl''';
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  final bool isNl;
+  const _DeleteAccountDialog({required this.isNl});
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _passwordController = TextEditingController();
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final password = _passwordController.text;
+    if (password.isEmpty) return;
+    Navigator.pop(context, password);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isNl = widget.isNl;
+    return AlertDialog(
+      title: Text(isNl ? 'Account verwijderen' : 'Delete account'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(isNl
+              ? 'Weet je zeker dat je je account wilt verwijderen? Al je gegevens worden permanent verwijderd. Dit kan niet ongedaan worden gemaakt.'
+              : 'Are you sure you want to delete your account? All your data will be permanently deleted. This cannot be undone.'),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _passwordController,
+            obscureText: _obscure,
+            autofocus: true,
+            autofillHints: const [AutofillHints.password],
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: isNl ? 'Huidig wachtwoord' : 'Current password',
+              suffixIcon: ExcludeFocus(child: IconButton(
+                icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              )),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(isNl ? 'Annuleren' : 'Cancel')),
+        ElevatedButton(
+          onPressed: _passwordController.text.isEmpty ? null : _submit,
+          style: ElevatedButton.styleFrom(backgroundColor: BigDoggTheme.error),
+          child: Text(isNl ? 'Verwijderen' : 'Delete', style: const TextStyle(color: Colors.white)),
+        ),
+      ],
     );
   }
 }

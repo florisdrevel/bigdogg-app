@@ -562,9 +562,6 @@ Future<void> _refreshUnreadCount() async {
           IconButton(
             icon: const Icon(Icons.logout, color: BigDoggTheme.lightTextSecondary),
             onPressed: () async {
-              // Unregister this device's push token first — the
-              // access_token is still around so the backend call works.
-              await PushService.unregisterFromBackend();
               await AuthService.logout();
               if (!mounted) return;
               context.go('/login');
