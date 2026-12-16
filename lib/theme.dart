@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 
 class BigDoggTheme {
+  /// Brand font. Widgets that pass their own `textStyle` to a button's
+  /// `styleFrom` replace the theme's button text style entirely, so they
+  /// must set this family themselves (otherwise Flutter web falls back to
+  /// Roboto, downloaded from gstatic).
+  static const String fontFamily = 'PlusJakartaSans';
+
   // ─── Brand Colors ───────────────────────────────────────────
   static const Color teal900 = Color(0xFF0D2535);
   static const Color teal800 = Color(0xFF1B3A4B);
@@ -85,7 +91,7 @@ class BigDoggTheme {
     required Color appBarBg,
     required Color appBarFg,
   }) {
-    const String font = 'PlusJakartaSans';
+    const String font = fontFamily;
 
     return ThemeData(
       useMaterial3: true,

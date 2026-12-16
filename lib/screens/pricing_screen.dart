@@ -128,9 +128,32 @@ class _PricingScreenState extends State<PricingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (_token == null || _token!.isEmpty)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => context.go('/'),
+                        icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                        label: Text(t('Terug naar bigdogg.nl',
+                            'Back to bigdogg.nl')),
+                      ),
+                    ),
                   _header(),
                   const SizedBox(height: 32),
                   _cards(isWide),
+                  if (_token == null || _token!.isEmpty) ...[
+                    const SizedBox(height: 20),
+                    Text(
+                      t(
+                          'Nieuw bij BigDogg? Je begint met 30 dagen gratis, zonder creditcard. De proef stopt vanzelf; je kiest zelf of en wanneer je een abonnement neemt.',
+                          'New to BigDogg? You start with 30 days free, no credit card. The trial ends by itself; you decide if and when to subscribe.'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 14,
+                          color: BigDoggTheme.lightTextSecondary,
+                          height: 1.5),
+                    ),
+                  ],
                   if (_error != null) ...[
                     const SizedBox(height: 20),
                     Container(
@@ -186,8 +209,8 @@ class _PricingScreenState extends State<PricingScreen> {
         const SizedBox(height: 10),
         Text(
           t(
-            'Features van deze tijd, voor een eerlijke prijs.',
-            'Modern features at an honest price.',
+            'Eén plan, alles inbegrepen. Prijzen incl. btw.',
+            'One plan, everything included. Prices incl. VAT.',
           ),
           textAlign: TextAlign.center,
           style: const TextStyle(
@@ -204,15 +227,16 @@ class _PricingScreenState extends State<PricingScreen> {
       plan: 'monthly',
       title: t('Maandelijks', 'Monthly'),
       priceLine: '€11,99',
-      priceSub: t('/ maand', '/ month'),
-      tagline: t('Flexibel — zeg op wanneer je wilt',
-          'Flexible — cancel any time'),
+      priceSub: t('/ maand incl. btw', '/ month incl. VAT'),
+      tagline: t('€9,91 excl. btw · maandelijks opzegbaar',
+          '€9.91 excl. VAT · cancel monthly'),
       bullets: [
-        t('✓ Onbeperkt facturen', '✓ Unlimited invoices'),
-        t('✓ AI factuur assistent', '✓ AI invoice assistant'),
-        t('✓ Onbeperkt jaarrapporten', '✓ Unlimited annual reports'),
-        t('✓ Onbeperkt BTW-aangiftes', '✓ Unlimited VAT reports'),
-        t('✓ Importeren oude facturen', '✓ Import old invoices'),
+        t('Onbeperkt facturen en offertes', 'Unlimited invoices and quotes'),
+        t('AI-factuurassistent', 'AI invoice assistant'),
+        t('Jaarrapport met tips voor aftrekposten',
+            'Annual report with deduction tips'),
+        t('Btw-overzicht per kwartaal', 'Quarterly VAT overview'),
+        t('Oude facturen importeren als pdf', 'Import old invoices as PDF'),
       ],
       ctaLabel: t('Start maandelijks', 'Start monthly'),
       highlight: false,
@@ -221,17 +245,15 @@ class _PricingScreenState extends State<PricingScreen> {
       plan: 'yearly',
       title: t('Jaarlijks', 'Yearly'),
       priceLine: '€119,88',
-      priceSub: t('/ jaar (€9,99/mnd)', '/ year (€9.99/mo)'),
-      tagline: t('Beste deal · 17% korting',
-          'Best value · 17% off'),
+      priceSub: t('/ jaar incl. btw', '/ year incl. VAT'),
+      tagline: t('€9,99 per maand bij jaarbetaling · Bespaar €24 per jaar',
+          '€9.99 a month billed yearly · Save €24 a year'),
       bullets: [
-        t('✓ Alles van Maandelijks', '✓ Everything in Monthly'),
-        t('✓ Effectief €9,99 per maand',
-            '✓ Effectively €9.99 per month'),
-        t('✓ Eén keer per jaar afrekenen',
-            '✓ One payment a year'),
-        t('✓ Onbeperkt jaarrapporten', '✓ Unlimited annual reports'),
-        t('✓ Onbeperkt BTW-aangiftes', '✓ Unlimited VAT reports'),
+        t('Alles van Maandelijks', 'Everything in Monthly'),
+        t('€99,07 per jaar excl. btw (€8,26 per maand)',
+            '€99.07 a year excl. VAT (€8.26 a month)'),
+        t('Eén keer per jaar vooruit betalen',
+            'One payment a year, in advance'),
       ],
       ctaLabel: t('Start jaarlijks', 'Start yearly'),
       highlight: true,
@@ -365,13 +387,31 @@ class _PricingScreenState extends State<PricingScreen> {
           const SizedBox(height: 18),
           ...bullets.map((b) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  b,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: highlight ? Colors.white : BigDoggTheme.lightTextPrimary,
-                    height: 1.4,
-                  ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(Icons.check_circle_outline,
+                          size: 16,
+                          color: highlight
+                              ? BigDoggTheme.gold400
+                              : BigDoggTheme.success),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        b,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: highlight
+                              ? Colors.white
+                              : BigDoggTheme.lightTextPrimary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               )),
           const SizedBox(height: 16),
@@ -388,7 +428,9 @@ class _PricingScreenState extends State<PricingScreen> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
                 textStyle: const TextStyle(
-                    fontSize: 15, fontWeight: FontWeight.w700),
+                    fontFamily: BigDoggTheme.fontFamily,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700),
               ),
               child: busy
                   ? const SizedBox(

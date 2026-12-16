@@ -338,7 +338,10 @@ class _BigdoggAppState extends State<BigdoggApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final appProvider = context.watch<AppProvider>();
     return MaterialApp.router(
-      title: 'BigDogg.',
+      // On web this becomes document.title, so keep it equal to the SEO
+      // <title> in web/index.html. The Android task-switcher label stays
+      // unchanged.
+      title: kIsWeb ? "Boekhoudprogramma voor zzp'ers | BigDogg" : 'BigDogg.',
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
       theme: BigDoggTheme.light(),
