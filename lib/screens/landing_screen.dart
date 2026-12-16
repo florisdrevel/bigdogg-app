@@ -637,8 +637,8 @@ class _LandingScreenState extends State<LandingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            t('Drie dingen die je bij geen ander pakket zo vindt.',
-                'Three things you won\'t find quite like this anywhere else.'),
+            t('Drie dingen die BigDogg anders doet.',
+                'Three things BigDogg does differently.'),
             style: const TextStyle(
                 fontSize: 15, color: BigDoggTheme.lightTextSecondary),
             textAlign: TextAlign.center,
@@ -1074,8 +1074,8 @@ class _LandingScreenState extends State<LandingScreen> {
 
   Widget _buildSwitching(bool isWide) {
     final reasons = [
-      t('AI-facturen uit één zin — geen ander pakket doet dit zo.',
-          'AI invoices from one sentence — no other tool does this.'),
+      t('Een complete factuur uit één zin: typ wat je deed, BigDogg doet de rest.',
+          'A complete invoice from one sentence: type what you did, BigDogg does the rest.'),
       t('AI-jaarrapport met tips voor aftrekposten op basis van jouw cijfers.',
           'AI annual report with deduction tips based on your numbers.'),
       if (kIsWeb)
@@ -1260,8 +1260,8 @@ class _LandingScreenState extends State<LandingScreen> {
         const SizedBox(height: 10),
         Text(
           t(
-            'BigDogg is gebouwd met AI, maar de mensen erachter zijn gewoon menselijk. Kom je er niet uit via e-mail? Dan spring ik — de oprichter — zelf op een videogesprek met je om het op te lossen. Geen chatbot, geen ticketsysteem, geen wachtrij. Gewoon een gesprek.',
-            'BigDogg is built with AI, but the people behind it are entirely human. If email doesn\'t solve it, I — the founder — will personally jump on a video call with you to sort it out. No chatbot, no ticket queue, no waiting. Just a conversation.',
+            'BigDogg is gebouwd met AI, maar de mensen erachter zijn gewoon menselijk. Kom je er niet uit via e-mail? Dan spring ik, Florean, de oprichter, zelf op een videogesprek met je om het op te lossen. Geen chatbot, geen ticketsysteem, geen wachtrij. Gewoon een gesprek.',
+            'BigDogg is built with AI, but the people behind it are entirely human. If email doesn\'t solve it, I, Florean, the founder, will personally jump on a video call with you to sort it out. No chatbot, no ticket queue, no waiting. Just a conversation.',
           ),
           style: const TextStyle(
             color: Colors.white70,
@@ -1491,10 +1491,12 @@ class _LandingScreenState extends State<LandingScreen> {
           const SizedBox(height: 16),
           // Referral — small, calm mention. Factual, no hype.
           Text(
-            t('Iemand uitnodigen? Jullie krijgen allebei korting.',
-                'Invite someone? You both get a discount.'),
+            t('Nodig andere zzp\'ers uit: per 2 aanmeldingen krijg je 1 maand gratis, tot 3 maanden.',
+                'Invite other freelancers: every 2 sign-ups earn you 1 free month, up to 3 months.'),
             style: const TextStyle(
-                fontSize: 13, color: BigDoggTheme.lightTextHint),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: BigDoggTheme.lightTextSecondary),
             textAlign: TextAlign.center,
           ),
         ],
@@ -1844,6 +1846,13 @@ class _LandingScreenState extends State<LandingScreen> {
                           style: const TextStyle(
                               color: Colors.white60, fontSize: 12)),
                     ),
+                    TextButton(
+                      onPressed: () =>
+                          _openStoreUrl('https://bigdogg.nl/privacy.html'),
+                      child: Text(t('Privacy', 'Privacy'),
+                          style: const TextStyle(
+                              color: Colors.white60, fontSize: 12)),
+                    ),
                     const SizedBox(width: 8),
                     TextButton(
                       onPressed: () => context.go('/login'),
@@ -1902,6 +1911,13 @@ class _LandingScreenState extends State<LandingScreen> {
                   onPressed: () => _showTerms(context),
                   child: Text(
                       t('Algemene Voorwaarden', 'Terms & Conditions'),
+                      style: const TextStyle(
+                          color: Colors.white60, fontSize: 12)),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      _openStoreUrl('https://bigdogg.nl/privacy.html'),
+                  child: Text(t('Privacy', 'Privacy'),
                       style: const TextStyle(
                           color: Colors.white60, fontSize: 12)),
                 ),

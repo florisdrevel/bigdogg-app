@@ -2,18 +2,17 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://bigdogg.nl/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <lastmod>2026-04-30</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://bigdogg.nl/#/register</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <loc>https://bigdogg.nl/moneybird-alternatief/</loc>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://bigdogg.nl/#/login</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://bigdogg.nl/rompslomp-alternatief/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://bigdogg.nl/privacy.html</loc>
   </url>
 </urlset>

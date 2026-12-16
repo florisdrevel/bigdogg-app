@@ -338,7 +338,7 @@ class _BigdoggAppState extends State<BigdoggApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final appProvider = context.watch<AppProvider>();
     return MaterialApp.router(
-      title: 'BigDogg.',
+      title: 'BigDogg — Boekhoudprogramma voor zzp\'ers',
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
       theme: BigDoggTheme.light(),
