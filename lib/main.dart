@@ -354,16 +354,19 @@ class _BigdoggAppState extends State<BigdoggApp> with WidgetsBindingObserver {
     }
   }
 
+  static final ThemeData _lightTheme = BigDoggTheme.light();
+  static final ThemeData _darkTheme = BigDoggTheme.dark();
+
   @override
   Widget build(BuildContext context) {
-    final appProvider = context.watch<AppProvider>();
+    final themeMode = context.select<AppProvider, ThemeMode>((p) => p.themeMode);
     return MaterialApp.router(
       title: 'BigDogg.',
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
-      theme: BigDoggTheme.light(),
-      darkTheme: BigDoggTheme.dark(),
-      themeMode: appProvider.themeMode,
+      theme: _lightTheme,
+      darkTheme: _darkTheme,
+      themeMode: themeMode,
     );
   }
 }
