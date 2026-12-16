@@ -36,23 +36,25 @@ import 'providers/app_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Best-effort Firebase init for FCM push. Silently no-ops on web
+  // and on native builds where google-services.json is absent.
+  // ignore: unawaited_futures
+  PushService.initFirebase();
+
   // Persistent cache + connectivity awareness. Both must finish before
   // runApp so screens can read cache synchronously on first build and
   // create-actions can check connection state immediately.
-  await LocalStorageService.init();
-  await ConnectivityService.init();
-
-  await Supabase.initialize(
-    url: 'https://gjmjdzzhvniufcryuott.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqbWpkenpodm5pdWZjcnl1b3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2NjE1NDYsImV4cCI6MjA5MTIzNzU0Nn0.0i9o_-IpaFTQtAyU12ObPYSCa071MRbZ0rpJLvBUThA',
-    authOptions: const FlutterAuthClientOptions(
-      authFlowType: AuthFlowType.implicit,
+  await Future.wait([
+    LocalStorageService.init(),
+    ConnectivityService.init(),
+    Supabase.initialize(
+      url: 'https://gjmjdzzhvniufcryuott.supabase.co',
+      anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqbWpkenpodm5pdWZjcnl1b3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2NjE1NDYsImV4cCI6MjA5MTIzNzU0Nn0.0i9o_-IpaFTQtAyU12ObPYSCa071MRbZ0rpJLvBUThA',
+      authOptions: const FlutterAuthClientOptions(
+        authFlowType: AuthFlowType.implicit,
+      ),
     ),
-  );
-
-  // Best-effort Firebase init for FCM push. Silently no-ops on web
-  // and on native builds where google-services.json is absent.
-  await PushService.initFirebase();
+  ]);
 
   // On native (Android/iOS) the deferred-import infrastructure still
   // works but every chunk lives in the same APK/IPA, so loadLibrary()

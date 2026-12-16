@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -18,6 +19,10 @@ import 'api_config.dart';
 /// hard requirement for the app to function.
 class PushService {
   static bool _initialized = false;
+  static Future<void>? _initFuture;
+  static StreamSubscription<String>? _tokenRefreshSub;
+  static StreamSubscription<RemoteMessage>? _messageSub;
+  static StreamSubscription<RemoteMessage>? _openedSub;
 
   /// `'android'` / `'ios'` / `'web'` for FCM routing on the backend.
   /// Was hardcoded to `'android'`, which meant iOS devices never got
@@ -33,7 +38,14 @@ class PushService {
     return 'web';
   }
 
-  static Future<void> initFirebase() async {
+  static Future<void> initFirebase() => _initFuture ??= _initFirebase();
+
+  static Future<void> _ready() async {
+    final pending = _initFuture;
+    if (pending != null) await pending;
+  }
+
+  static Future<void> _initFirebase() async {
     if (_initialized || kIsWeb) return;
     try {
       await Firebase.initializeApp();
@@ -50,6 +62,7 @@ class PushService {
   /// it to /api/v1/devices/register-fcm-token. Safe to call repeatedly
   /// — the backend upserts on (user_id, fcm_token).
   static Future<void> registerWithBackend() async {
+    await _ready();
     if (!_initialized) return;
     try {
       final messaging = FirebaseMessaging.instance;
@@ -86,7 +99,8 @@ class PushService {
       // Read the access token when the refresh fires, not at subscribe
       // time: after a logout (which deletes the FCM token and so can
       // trigger a refresh) the old user's token must not be used.
-      messaging.onTokenRefresh.listen((newToken) async {
+      _tokenRefreshSub?.cancel();
+      _tokenRefreshSub = messaging.onTokenRefresh.listen((newToken) async {
         try {
           final liveToken =
               (await SharedPreferences.getInstance()).getString('access_token');
@@ -108,6 +122,7 @@ class PushService {
   }
 
   static Future<void> unregisterFromBackend() async {
+    await _ready();
     if (!_initialized || kIsWeb) return;
     final messaging = FirebaseMessaging.instance;
     try {
@@ -144,19 +159,22 @@ class PushService {
   /// Wires up the lifecycle listeners. Foreground messages are surfaced
   /// via the bell-icon system (the in-app notification was already
   /// inserted into Supabase by the backend, so the bell will pick it up
-  /// on its next 15-second poll). Tap-from-background routing is
+  /// on its next 60-second poll). Tap-from-background routing is
   /// delegated to the caller via [onMessageOpened] — we pass a plain
   /// Map<String,String> so callers do not need to import firebase_messaging.
-  static void listen({
+  static Future<void> listen({
     void Function(Map<String, String> data)? onMessageOpened,
-  }) {
+  }) async {
+    await _ready();
     if (!_initialized) return;
+    _messageSub?.cancel();
+    _openedSub?.cancel();
     // Foreground: do nothing extra — the in-app notification system
     // (bell icon polling /unread-count) already covers this.
-    FirebaseMessaging.onMessage.listen((_) {});
+    _messageSub = FirebaseMessaging.onMessage.listen((_) {});
 
     // Tapped from background or terminated state.
-    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+    _openedSub = FirebaseMessaging.onMessageOpenedApp.listen((message) {
       if (onMessageOpened != null) {
         onMessageOpened(Map<String, String>.from(message.data));
       }
