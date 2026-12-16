@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import '../services/api_config.dart';
+import '../services/web_io.dart';
 import '../theme.dart';
 
 /// `bigdogg.nl/#/admin/churn?token=<cron_secret>&since=YYYY-MM-DD`.
@@ -31,7 +32,10 @@ class _AdminChurnScreenState extends State<AdminChurnScreen> {
     final state = GoRouterState.of(context);
     _token = state.uri.queryParameters['token'];
     _since = state.uri.queryParameters['since'];
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      stripUrlQueryParam('token');
+      _load();
+    });
   }
 
   Future<void> _load() async {
