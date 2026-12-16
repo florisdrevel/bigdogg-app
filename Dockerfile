@@ -11,9 +11,11 @@ RUN flutter pub get
 # Now the source tree (lib/, web/, assets/, fonts/, etc.).
 COPY . .
 
-# --no-tree-shake-icons matches the local build/deploy convention so
-# MaterialIcons keep working in production.
-RUN flutter build web --release --no-tree-shake-icons
+# Icon tree-shaking is ON: lib/ only uses const Icons.* (no IconData built
+# from runtime code points), so MaterialIcons shrinks from 1.6 MB to ~23 KB.
+# If a build ever fails with "cannot tree shake icons", either make that
+# IconData const or put --no-tree-shake-icons back.
+RUN flutter build web --release
 
 # ── Stage 2: serve with nginx ────────────────────────────────────
 FROM nginx:alpine

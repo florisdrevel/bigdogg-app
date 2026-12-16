@@ -72,6 +72,5 @@ flutter:
           weight: 600
         - asset: assets/fonts/PlusJakartaSans-Bold.ttf
           weight: 700
-    - family: MaterialIcons
-      fonts:
-        - asset: assets/fonts/MaterialIcons-Regular.otf
+  # MaterialIcons comes from `uses-material-design: true` above; declaring
+  # the family again here shipped (and downloaded) the 1.6 MB font twice.

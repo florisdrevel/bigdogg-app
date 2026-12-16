@@ -14,28 +14,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <!-- ─── Primary SEO ────────────────────────────────────── -->
-  <title>BigDogg — Boekhouden voor ZZP'ers | Beter & Goedkoper dan Moneybird</title>
-  <meta name="description" content="BigDogg is het slimste boekhoudprogramma voor ZZP'ers. AI facturen genereren, BTW aangifte PDF, Stripe betaallinks. Goedkoper dan Moneybird en e-Boekhouden. Probeer 30 dagen gratis — geen creditcard nodig.">
-  <meta name="keywords" content="boekhouden zzp, boekhoudprogramma zzp, moneybird alternatief, moneybird goedkoper, e-boekhouden alternatief, tellow alternatief, bunni alternatief, exact online alternatief, facturen maken zzp, btw aangifte zzp, ai facturen, urenregistratie zzp, gratis boekhouden zzp, goedkoop boekhoudprogramma, zzp administratie, facturatie software zzp, betaallink factuur, stripe zzp">
+  <!-- Every claim here must be true and verifiable today (art. 6:193c /
+       6:194a BW). Prices: €11,99 p/m or €119,88 p/j (= €9,99 p/m), both
+       incl. btw (backend subscription.py PRICE_MONTHLY / PRICE_YEARLY).
+       Never write a bare "€9,99/maand" without "bij jaarbetaling". -->
+  <title>Boekhoudprogramma voor zzp'ers | BigDogg</title>
+  <meta name="description" content="Facturen maken met AI, bonnen scannen en elk kwartaal je btw-overzicht klaar. €11,99 p/m, of €9,99 p/m bij jaarbetaling (incl. btw). 30 dagen gratis.">
   <meta name="author" content="BigDogg">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://bigdogg.nl/">
 
-  <!-- ─── Open Graph (Facebook, LinkedIn) ────────────────── -->
-  <meta property="og:title" content="BigDogg — Slim boekhouden voor ZZP'ers">
-  <meta property="og:description" content="AI facturen, BTW aangifte PDF, betaallinks op je factuur. €9,99/maand. 30 dagen gratis. Goedkoper dan Moneybird.">
-  <meta property="og:image" content="https://bigdogg.nl/icons/Icon-512.png">
-  <meta property="og:url" content="https://bigdogg.nl">
+  <!-- ─── Open Graph (Facebook, LinkedIn, WhatsApp) ──────── -->
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="nl_NL">
-  <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="BigDogg">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:url" content="https://bigdogg.nl/">
+  <meta property="og:title" content="BigDogg: boekhouden en facturen voor zzp'ers">
+  <meta property="og:description" content="Facturen maken met AI, bonnen scannen en elk kwartaal je btw-overzicht klaar. 30 dagen gratis proberen, zonder creditcard.">
+  <meta property="og:image" content="https://bigdogg.nl/og/bigdogg-1200x630.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BigDogg: boekhouden voor zzp'ers. Facturen met AI, btw-overzicht, bonnen scannen.">
 
-  <!-- ─── Twitter Card ───────────────────────────────────── -->
+  <!-- ─── Twitter / X card ───────────────────────────────── -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="BigDogg — Boekhouden voor ZZP'ers">
-  <meta name="twitter:description" content="AI facturen, BTW aangifte, betaallinks. €9,99/maand. 30 dagen gratis.">
-  <meta name="twitter:image" content="https://bigdogg.nl/icons/Icon-512.png">
+  <meta name="twitter:title" content="BigDogg: boekhouden en facturen voor zzp'ers">
+  <meta name="twitter:description" content="Facturen maken met AI, bonnen scannen en elk kwartaal je btw-overzicht klaar. 30 dagen gratis proberen, zonder creditcard.">
+  <meta name="twitter:image" content="https://bigdogg.nl/og/bigdogg-1200x630.png">
+  <meta name="twitter:image:alt" content="BigDogg: boekhouden voor zzp'ers. Facturen met AI, btw-overzicht, bonnen scannen.">
 
   <!-- ─── iOS / mobile web app ───────────────────────────── -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -46,14 +53,13 @@
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- ─── Favicon ────────────────────────────────────────── -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-  <link rel="icon" type="image/x-icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32" href="favicon.ico">
 
   <!-- ─── PWA manifest ───────────────────────────────────── -->
   <link rel="manifest" href="manifest.json">
 
   <!-- ─── Resource hints (perf) ──────────────────────────── -->
-  <link rel="preload" as="image" href="icons/Icon-512.png">
   <link rel="preload" as="script" href="flutter_bootstrap.js">
 
   <!-- ─── Loading splash (kills white-screen flash) ──────── -->
@@ -81,20 +87,8 @@
       pointer-events: none;
     }
     #app-loader img {
-      width: 220px;
+      width: 160px;
       height: auto;
-    }
-    #app-loader h1 {
-      margin: 24px 0 0 0;
-      font-size: 22px;
-      font-weight: 800;
-      color: #1B3A4B;
-      letter-spacing: -0.5px;
-    }
-    #app-loader p {
-      margin: 6px 0 0 0;
-      font-size: 14px;
-      color: #4A6572;
     }
     #app-loader .spinner {
       margin-top: 28px;
@@ -105,107 +99,131 @@
       border-radius: 50%;
       animation: bd-spin 0.8s linear infinite;
     }
-    /* Desktop: double the splash logo + text + spinner */
+    #app-loader .slow {
+      display: none;
+      margin-top: 20px;
+      font-size: 15px;
+      color: #4A6572;
+      text-align: center;
+    }
+    #app-loader.is-slow .slow { display: block; }
+    #app-loader .slow button {
+      font: inherit;
+      color: #1B3A4B;
+      background: none;
+      border: 0;
+      padding: 8px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
     @media (min-width: 800px) {
-      #app-loader img {
-        width: 440px;
-        height: auto;
-      }
-      #app-loader h1 {
-        margin-top: 48px;
-        font-size: 44px;
-        letter-spacing: -1px;
-      }
-      #app-loader p {
-        margin-top: 12px;
-        font-size: 28px;
-      }
-      #app-loader .spinner {
-        margin-top: 56px;
-        width: 56px;
-        height: 56px;
-        border-width: 5px;
-      }
+      #app-loader img { width: 200px; }
+      #app-loader .spinner { margin-top: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #app-loader .spinner { animation-duration: 2.4s; }
     }
     @keyframes bd-spin {
       to { transform: rotate(360deg); }
     }
   </style>
 
-  <!-- ─── Structured data (SoftwareApplication) ──────────── -->
+  <!-- ─── Structured data ───────────────────────────────────
+       Only facts that are true today. No aggregateRating / reviews
+       (there are none yet), no FAQPage (no visible FAQ on this page).
+       Organization: legal identity (KvK, address) to be added by the
+       owner; deliberately left out rather than shipping placeholders. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "BigDogg",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web, Android",
-    "url": "https://bigdogg.nl",
-    "description": "Boekhoudprogramma voor ZZP'ers met AI facturen, BTW aangifte PDF en Stripe betaallinks",
-    "offers": {
-      "@type": "Offer",
-      "price": "9.99",
-      "priceCurrency": "EUR",
-      "availability": "https://schema.org/InStock"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "BigDogg",
-      "url": "https://bigdogg.nl"
-    }
-  }
-  </script>
-
-  <!-- ─── Structured data (FAQPage) ──────────────────────── -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
+    "@graph": [
       {
-        "@type": "Question",
-        "name": "Is BigDogg goedkoper dan Moneybird?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Ja. BigDogg kost €9,99 per maand, Moneybird begint bij €14 per maand. Bovendien heeft BigDogg AI facturen en betaallinks die Moneybird niet heeft."
+        "@type": "Organization",
+        "@id": "https://bigdogg.nl/#organization",
+        "name": "BigDogg",
+        "url": "https://bigdogg.nl/",
+        "logo": "https://bigdogg.nl/icons/Icon-512.png",
+        "email": "info@bigdogg.nl",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "info@bigdogg.nl"
         }
       },
       {
-        "@type": "Question",
-        "name": "Kan ik overstappen van e-Boekhouden naar BigDogg?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Ja. Je kunt historische facturen en kosten importeren via PDF. BigDogg leest ze automatisch in met AI."
-        }
+        "@type": "WebSite",
+        "@id": "https://bigdogg.nl/#website",
+        "url": "https://bigdogg.nl/",
+        "name": "BigDogg",
+        "inLanguage": "nl-NL",
+        "publisher": { "@id": "https://bigdogg.nl/#organization" }
       },
       {
-        "@type": "Question",
-        "name": "Heeft BigDogg een gratis proefperiode?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Ja, 30 dagen gratis. Geen creditcard nodig."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Kan ik met BigDogg mijn BTW aangifte doen?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "BigDogg genereert een BTW aangifte PDF per kwartaal die je kunt indienen bij de Belastingdienst."
-        }
+        "@type": "SoftwareApplication",
+        "@id": "https://bigdogg.nl/#software",
+        "name": "BigDogg",
+        "description": "Boekhoudprogramma voor zzp'ers: facturen maken met AI, bonnen scannen en een btw-overzicht per kwartaal.",
+        "applicationCategory": "BusinessApplication",
+        "applicationSubCategory": "Boekhoudsoftware",
+        "operatingSystem": "Web, Android",
+        "url": "https://bigdogg.nl/",
+        "inLanguage": "nl-NL",
+        "publisher": { "@id": "https://bigdogg.nl/#organization" },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Maandabonnement",
+            "price": "11.99",
+            "priceCurrency": "EUR",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "11.99",
+              "priceCurrency": "EUR",
+              "valueAddedTaxIncluded": true,
+              "billingDuration": "P1M",
+              "unitCode": "MON"
+            },
+            "availability": "https://schema.org/InStock",
+            "url": "https://bigdogg.nl/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Jaarabonnement",
+            "price": "119.88",
+            "priceCurrency": "EUR",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "119.88",
+              "priceCurrency": "EUR",
+              "valueAddedTaxIncluded": true,
+              "billingDuration": "P1Y",
+              "unitCode": "ANN"
+            },
+            "availability": "https://schema.org/InStock",
+            "url": "https://bigdogg.nl/"
+          }
+        ]
       }
     ]
   }
   </script>
 </head>
 <body>
-  <div id="app-loader">
-    <img src="splash_logo.png" alt="BigDogg" />
+  <div id="app-loader" role="status" aria-live="polite">
+    <img src="splash_logo.png" alt="BigDogg" width="240" height="218" />
     <div class="spinner"></div>
+    <div class="slow">
+      Laden duurt lang —
+      <button type="button" onclick="location.reload()">vernieuwen</button>
+    </div>
   </div>
   <script>
-    // Fade out the splash once Flutter has rendered its first frame.
-    // Fallback: hard-remove after 8s in case the event never fires.
+    // Fade out the splash as soon as Flutter has rendered its first frame
+    // (the engine dispatches 'flutter-first-frame' on window). There is no
+    // hard timeout any more: on slow connections removing the splash early
+    // only left a blank screen. If nothing has rendered after 25 s we keep
+    // the splash and offer a reload link instead. A reload keeps the full
+    // URL (hash route, auth tokens), unlike a link to "#".
     (function () {
       var loader = document.getElementById('app-loader');
       if (!loader) return;
@@ -217,7 +235,12 @@
         }, 500);
       };
       window.addEventListener('flutter-first-frame', hide);
-      setTimeout(hide, 8000);
+      setTimeout(function () {
+        if (!loader.parentNode || loader.classList.contains('fade-out')) return;
+        // Safety net: Flutter is on screen but the event was missed.
+        if (document.querySelector('flutter-view, flt-glass-pane')) { hide(); return; }
+        loader.classList.add('is-slow');
+      }, 25000);
     })();
   </script>
   <script src="flutter_bootstrap.js" async></script>

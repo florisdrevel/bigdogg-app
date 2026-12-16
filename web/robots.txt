@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
-Sitemap: https://bigdogg.nl/sitemap.xml
 Disallow: /api/
+
+Sitemap: https://bigdogg.nl/sitemap.xml
