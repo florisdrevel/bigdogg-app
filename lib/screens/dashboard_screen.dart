@@ -43,21 +43,19 @@ class _DashboardScreenState extends State<DashboardScreen>
   // Notifications bell state — unread count is polled every 60 seconds
   // and refreshed manually after the sheet is closed.
   int _unreadCount = 0;
+  bool _unreadSeeded = false;
   int _pendingOffline = 0;
   Timer? _notifTimer;
+  Timer? _pendingTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refreshUnreadCount();
-    // Poll every 15 seconds so the bell badge feels live while the app
-    // is in the foreground. Real OS-level pings when the phone is locked
-    // require FCM (separate session).
-    _notifTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      _refreshUnreadCount();
-      _refreshPendingCount();
-    });
+    // Poll while the app is in the foreground so the bell badge stays
+    // current. Real OS-level pings when the phone is locked come from FCM.
+    _startPolling();
     _refreshPendingCount();
     // Refresh the access token immediately on mount — this catches the
     // case where the app was backgrounded for a while and the cached
@@ -84,6 +82,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     // skip the login screen entirely.
     // ignore: unawaited_futures
     PushService.registerWithBackend();
+    // ignore: unawaited_futures
     PushService.listen(onMessageOpened: (data) {
       // Bank-link notifications jump to /transactions; everything
       // else just opens the dashboard which the user is already on.
@@ -132,8 +131,24 @@ class _DashboardScreenState extends State<DashboardScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _notifTimer?.cancel();
+    _stopPolling();
     super.dispose();
+  }
+
+  void _startPolling() {
+    _notifTimer ??= Timer.periodic(const Duration(seconds: 60), (_) {
+      _refreshUnreadCount();
+    });
+    _pendingTimer ??= Timer.periodic(const Duration(seconds: 15), (_) {
+      _refreshPendingCount();
+    });
+  }
+
+  void _stopPolling() {
+    _notifTimer?.cancel();
+    _notifTimer = null;
+    _pendingTimer?.cancel();
+    _pendingTimer = null;
   }
 
   @override
@@ -142,7 +157,15 @@ class _DashboardScreenState extends State<DashboardScreen>
     // the access token + bell count immediately. Avoids the "I just
     // opened the app and there's no data" experience when the access
     // token has silently expired during the suspension.
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      _stopPolling();
+    } else if (state == AppLifecycleState.inactive) {
+      _startPolling();
+    }
     if (state == AppLifecycleState.resumed) {
+      _startPolling();
       AuthService.refreshTokenIfNeeded();
       _refreshUnreadCount();
       // ignore: unawaited_futures
@@ -199,8 +222,9 @@ class _DashboardScreenState extends State<DashboardScreen>
 
 Future<void> _refreshUnreadCount() async {
     final n = await NotificationsService.unreadCount();
-    if (!mounted) return;
-    final increased = n > _unreadCount;
+    if (!mounted || n == null) return;
+    final increased = _unreadSeeded && n > _unreadCount;
+    _unreadSeeded = true;
     if (_unreadCount != n) {
       setState(() => _unreadCount = n);
     }

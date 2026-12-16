@@ -42,7 +42,7 @@ class NotificationsService {
     return MemCache.read<List<dynamic>>('notifications_list') ?? [];
   }
 
-  static Future<int> unreadCount() async {
+  static Future<int?> unreadCount() async {
     final token = await _getToken();
     try {
       final response = await http.get(
@@ -54,7 +54,7 @@ class NotificationsService {
         return (data['count'] as int?) ?? 0;
       }
     } catch (_) {}
-    return 0;
+    return null;
   }
 
   static Future<void> markRead(String id) async {
