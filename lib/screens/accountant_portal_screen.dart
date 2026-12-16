@@ -103,7 +103,11 @@ class _AccountantPortalScreenState extends State<AccountantPortalScreen>
     final prefs = await SharedPreferences.getInstance();
     _isNl = (prefs.getString('accountant_portal_lang') ?? 'nl') == 'nl';
 
-    final metaResult = await AccountantsService.portalMeta(widget.token);
+    final boot = await Future.wait<Object>([
+      AccountantsService.portalMeta(widget.token),
+      AccountantsService.portalYears(widget.token),
+    ]);
+    final metaResult = boot[0] as Map<String, dynamic>;
     if (!mounted) return;
     if (metaResult['ok'] != true) {
       setState(() {
@@ -114,8 +118,7 @@ class _AccountantPortalScreenState extends State<AccountantPortalScreen>
       return;
     }
     _meta = (metaResult['meta'] as Map?)?.cast<String, dynamic>() ?? {};
-    _years = await AccountantsService.portalYears(widget.token);
-    if (!mounted) return;
+    _years = boot[1] as List<int>;
     if (_years.isNotEmpty) _year = _years.first;
     _btwQuarter = ((DateTime.now().month - 1) ~/ 3) + 1;
     await _loadYear(_year);
