@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<script>/* App hand-off. MUST stay the first script: forwards app routes (#/...), Supabase auth callbacks (#access_token=..., ?code=...), installed PWAs and remembered sessions to /app with query and hash intact. Readable source and tests: tool/site/ */
+(function(w){var l=w.location,h=l.hash||'',s=l.search||'',A='/app';function go(t){try{l.replace(t)}catch(e){l.href=t}}
+if(/^#\//.test(h)||/^#.*=/.test(h)||/[?&](code|error|error_description|token_hash)=/.test(s))return go(A+s+h);
+if(/[?&]landing=1\b/.test(s))return;
+var sa=false;try{sa=(w.matchMedia&&w.matchMedia('(display-mode: standalone)').matches)||w.navigator.standalone===true}catch(e){}
+if(sa)return go(A+s+h);
+if(!h){try{var ls=w.localStorage,t=function(k){var v=ls.getItem('flutter.'+k);return v&&v!=='""'&&v!=='null'};if(ls.getItem('flutter.remember_me')==='true'&&(t('refresh_token')||t('access_token')))return go(A+'#/dashboard')}catch(e){}}
+})(window);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagina niet gevonden | BigDogg</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A4B">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+<link rel="preload" href="/fonts/plus-jakarta-sans-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=20261216">
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="BigDogg, naar de homepage"><picture><source srcset="/img/logo.webp" type="image/webp"><img src="/img/logo.png" alt="BigDogg" width="124" height="112"></picture></a>
+    <nav class="nav" aria-label="Hoofdmenu">
+      <a class="nav-wide" href="/#functies">Functies</a>
+      <a href="/prijzen">Prijzen</a>
+      <a class="nav-wide" href="/vergelijken">Vergelijken</a>
+      <a href="/app#/login">Inloggen</a>
+      <a class="btn btn-primary" href="/app#/register"><span class="btn-long">Probeer 30 dagen gratis</span><span class="btn-short">Gratis proberen</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="section notfound" aria-labelledby="page-title">
+  <div class="wrap">
+    <h1 id="page-title">Deze pagina bestaat niet</h1>
+    <p class="lead">De link klopt niet meer, of er zit een typfout in. Hieronder vind je de belangrijkste pagina's.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/">Naar de homepage</a>
+      <a class="btn btn-ghost" href="/app#/login">Inloggen</a>
+    </div>
+    <ul class="related">
+      <li><a href="/prijzen">Prijzen</a></li>
+      <li><a href="/vergelijken">Vergelijken</a></li>
+      <li><a href="/facturen-maken-zzp">Facturen maken</a></li>
+      <li><a href="/btw-aangifte-zzp">Btw-aangifte</a></li>
+    </ul>
+    <p class="muted">Kom je hier via een link van BigDogg? Mail ons op <a href="mailto:info@bigdogg.nl">info@bigdogg.nl</a>, dan lossen we het op.</p>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <h2>BigDogg</h2>
+        <p>Boekhouden en facturen voor zzp'ers. Gemaakt in Nederland.</p>
+        <p><a href="mailto:info@bigdogg.nl">info@bigdogg.nl</a></p>
+      </div>
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="/#functies">Functies</a></li>
+          <li><a href="/prijzen">Prijzen</a></li>
+          <li><a href="/vergelijken">Vergelijken</a></li>
+          <li><a href="/#app">App voor Android en iPhone</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Handig om te weten</h2>
+        <ul>
+          <li><a href="/facturen-maken-zzp">Facturen maken als zzp'er</a></li>
+          <li><a href="/btw-aangifte-zzp">Btw-aangifte als zzp'er</a></li>
+          <li><a href="/#faq">Veelgestelde vragen</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Account</h2>
+        <ul>
+          <li><a href="/app#/login">Inloggen</a></li>
+          <li><a href="/app#/register">Account aanmaken</a></li>
+          <li><a href="/privacy.html">Privacy</a></li>
+          <li><a href="/delete-account.html">Account verwijderen</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 BigDogg</span>
+      <span>Onze prijzen zijn incl. btw, tenzij anders vermeld.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

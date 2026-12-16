@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<script>/* App hand-off. MUST stay the first script: forwards app routes (#/...), Supabase auth callbacks (#access_token=..., ?code=...), installed PWAs and remembered sessions to /app with query and hash intact. Readable source and tests: tool/site/ */
+(function(w){var l=w.location,h=l.hash||'',s=l.search||'',A='/app';function go(t){try{l.replace(t)}catch(e){l.href=t}}
+if(/^#\//.test(h)||/^#.*=/.test(h)||/[?&](code|error|error_description|token_hash)=/.test(s))return go(A+s+h);
+if(/[?&]landing=1\b/.test(s))return;
+var sa=false;try{sa=(w.matchMedia&&w.matchMedia('(display-mode: standalone)').matches)||w.navigator.standalone===true}catch(e){}
+if(sa)return go(A+s+h);
+if(!h){try{var ls=w.localStorage,t=function(k){var v=ls.getItem('flutter.'+k);return v&&v!=='""'&&v!=='null'};if(ls.getItem('flutter.remember_me')==='true'&&(t('refresh_token')||t('access_token')))return go(A+'#/dashboard')}catch(e){}}
+})(window);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boekhoudprogramma voor zzp'ers | BigDogg</title>
+<meta name="description" content="Facturen maken met AI, bonnen scannen en elk kwartaal je btw-overzicht klaar. €11,99 p/m, of €9,99 p/m bij jaarbetaling (incl. btw). 30 dagen gratis.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://bigdogg.nl/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BigDogg">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:url" content="https://bigdogg.nl/">
+<meta property="og:title" content="BigDogg: boekhouden en facturen voor zzp'ers">
+<meta property="og:description" content="Facturen maken met AI, bonnen scannen en elk kwartaal je btw-overzicht klaar. 30 dagen gratis proberen, zonder creditcard.">
+<meta property="og:image" content="https://bigdogg.nl/og/bigdogg-1200x630.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BigDogg: boekhouden voor zzp'ers. Facturen met AI, btw-overzicht, bonnen scannen.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1B3A4B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="BigDogg">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icons/Icon-192.png">
+<link rel="preload" href="/fonts/plus-jakarta-sans-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/plus-jakarta-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=20261216">
+<!-- Structured data: only facts that are true today. No ratings or reviews
+     (there are none yet). Legal identity (KvK, address) is added by the
+     owner later; deliberately left out instead of shipping placeholders. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://bigdogg.nl/#organization",
+      "name": "BigDogg",
+      "url": "https://bigdogg.nl/",
+      "logo": "https://bigdogg.nl/icons/Icon-512.png",
+      "email": "info@bigdogg.nl",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "email": "info@bigdogg.nl",
+        "availableLanguage": ["nl", "en"]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://bigdogg.nl/#website",
+      "url": "https://bigdogg.nl/",
+      "name": "BigDogg",
+      "inLanguage": "nl-NL",
+      "publisher": { "@id": "https://bigdogg.nl/#organization" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://bigdogg.nl/#software",
+      "name": "BigDogg",
+      "description": "Boekhoudprogramma voor zzp'ers: facturen maken met AI, bonnen scannen en een btw-overzicht per kwartaal.",
+      "applicationCategory": "BusinessApplication",
+      "applicationSubCategory": "Boekhoudsoftware",
+      "operatingSystem": "Web, Android",
+      "url": "https://bigdogg.nl/",
+      "inLanguage": "nl-NL",
+      "publisher": { "@id": "https://bigdogg.nl/#organization" },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Maandabonnement",
+          "price": "11.99",
+          "priceCurrency": "EUR",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "11.99",
+            "priceCurrency": "EUR",
+            "valueAddedTaxIncluded": true,
+            "billingDuration": "P1M",
+            "unitCode": "MON"
+          },
+          "availability": "https://schema.org/InStock",
+          "url": "https://bigdogg.nl/prijzen"
+        },
+        {
+          "@type": "Offer",
+          "name": "Jaarabonnement",
+          "price": "119.88",
+          "priceCurrency": "EUR",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "119.88",
+            "priceCurrency": "EUR",
+            "valueAddedTaxIncluded": true,
+            "billingDuration": "P1Y",
+            "unitCode": "ANN"
+          },
+          "availability": "https://schema.org/InStock",
+          "url": "https://bigdogg.nl/prijzen"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="BigDogg, naar de homepage"><picture><source srcset="/img/logo.webp" type="image/webp"><img src="/img/logo.png" alt="BigDogg" width="124" height="112"></picture></a>
+    <nav class="nav" aria-label="Hoofdmenu">
+      <a class="nav-wide" href="/#functies">Functies</a>
+      <a href="/prijzen">Prijzen</a>
+      <a class="nav-wide" href="/vergelijken">Vergelijken</a>
+      <a href="/app#/login">Inloggen</a>
+      <a class="btn btn-primary" href="/app#/register"><span class="btn-long">Probeer 30 dagen gratis</span><span class="btn-short">Gratis proberen</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div>
+      <h1 id="hero-title"><span class="eyebrow">Boekhoudprogramma voor zzp'ers</span> Minder tijd kwijt aan je boekhouding. Meer aan ondernemen.</h1>
+      <p class="lead">Facturen maken met AI, bonnen scannen, uren bijhouden en elk kwartaal je btw-overzicht klaar. €11,99 per maand, of €9,99 per maand bij jaarbetaling (incl. btw).</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/app#/register">Probeer 30 dagen gratis</a>
+        <a class="btn btn-ghost" href="#zo-werkt-het">Bekijk hoe het werkt</a>
+      </div>
+      <ul class="microcopy">
+        <li>Geen creditcard nodig</li>
+        <li>Stopt vanzelf, je hoeft niets op te zeggen</li>
+        <li>Gemaakt in Nederland</li>
+      </ul>
+    </div>
+
+    <figure class="mock" aria-label="Voorbeeld: een factuur die BigDogg maakt uit één zin">
+      <div class="mock-top" aria-hidden="true">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <span class="chip">AI-factuur</span>
+      </div>
+      <div class="prompt">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+        <span>Jij typt: <b>“3 dagen webdesign voor Studio Voorbeeld, €650 per dag”</b></span>
+      </div>
+      <div class="inv">
+        <div class="inv-head"><span class="inv-label">FACTUUR</span><span class="chip">Concept</span></div>
+        <div class="inv-client">Studio Voorbeeld B.V.</div>
+        <div class="inv-meta">Factuurnummer 2026-0042</div>
+        <div class="inv-row"><span>Webdesign, 3 dagen × €650,00</span><span>€1.950,00</span></div>
+        <div class="inv-row"><span>Btw 21%</span><span>€409,50</span></div>
+        <div class="inv-sep"></div>
+        <div class="inv-total"><span>Totaal</span><span>€2.359,50</span></div>
+        <div class="inv-pay"><span class="chip chip-green">iDEAL-betaallink</span><span class="chip">Pdf met jouw logo</span></div>
+      </div>
+      <figcaption class="mock-note">Voorbeeld met een verzonnen klant. Jij controleert alles voordat je verstuurt.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <ul class="trust" aria-label="In het kort">
+      <li>Gemaakt in Nederland</li>
+      <li>Gegevens opgeslagen in Frankfurt (EU)</li>
+      <li>Geen creditcard nodig</li>
+      <li>Proef stopt vanzelf</li>
+    </ul>
+  </div>
+</div>
+
+<section class="section section--white" id="zo-werkt-het" aria-labelledby="steps-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="steps-title">Een factuur in drie stappen</h2>
+      <p>Je hoeft geen boekhoudjargon te kennen. Je beschrijft wat je hebt gedaan, BigDogg zet de factuur klaar.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <h3>Typ wat je hebt gedaan</h3>
+        <p>Bijvoorbeeld: “3 dagen webdesign voor Studio Voorbeeld, €650 per dag”. Typen of inspreken kan allebei. De AI vult klant, regels, bedragen en btw in.</p>
+      </li>
+      <li>
+        <h3>Controleer de factuur</h3>
+        <p>Je ziet eerst een concept. Klopt er iets niet, dan pas je het aan. Het btw-tarief kies of controleer je zelf.</p>
+      </li>
+      <li>
+        <h3>Verstuur met iDEAL-betaallink</h3>
+        <p>BigDogg mailt de factuur als pdf met jouw logo. Koppel je Stripe, dan staat er een betaallink bij en betaalt je klant direct met iDEAL of creditcard.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="functies" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="features-title">Alles voor je zzp-administratie op één plek</h2>
+      <p>Eén plan, alles inbegrepen. Geen losse modules die je later moet bijkopen.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <h3><span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B3A4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>Facturen en offertes</h3>
+        <ul>
+          <li><strong>Factuur uit één zin.</strong> Jij typt één zin, BigDogg vult klant, bedragen en btw in. Jij controleert en verstuurt.</li>
+          <li><strong>Offertes</strong> maken en met één klik omzetten naar een factuur. Je klant kan de offerte online accepteren.</li>
+          <li><strong>Betaallink via Stripe</strong> op je factuur, voor iDEAL en creditcard.</li>
+          <li><strong>Openstaande facturen</strong> in één overzicht, en een betalingsherinnering stuur je vanuit de app.</li>
+          <li><strong>Onbeperkt</strong> facturen en offertes.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3><span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B3A4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18M12 3l9 5H3z"/></svg></span>Kosten en bank</h3>
+        <ul>
+          <li><strong>Bonnen scannen.</strong> Maak een foto, de AI leest bedrag, btw en categorie uit.</li>
+          <li><strong>Bankkoppeling.</strong> Je transacties komen binnen en BigDogg helpt ze aan je facturen te koppelen.</li>
+          <li><strong>Kilometers</strong> per rit bijhouden voor je zakelijke kilometeraftrek.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3><span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B3A4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg></span>Belasting</h3>
+        <ul>
+          <li><strong>Btw-overzicht per kwartaal.</strong> Je btw-overzicht staat klaar. Daarmee vul je je aangifte in Mijn Belastingdienst Zakelijk in.</li>
+          <li><strong>Urencriterium.</strong> Houd je uren bij en zie hoe ver je bent richting 1.225 uur.</li>
+          <li><strong>Investeringen en afschrijvingen</strong> worden voor je uitgerekend.</li>
+          <li><strong>Jaarrapport</strong> met belastingtips van de AI.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3><span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B3A4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.4.2 4.2 1.9 4.9 4.9"/></svg></span>Samenwerken</h3>
+        <ul>
+          <li><strong>Accountant-portaal.</strong> Je boekhouder kijkt mee via een link met alleen-lezen-toegang, 14 dagen geldig.</li>
+          <li><strong>Klanten vullen zelf hun gegevens in</strong> via een link die je ze stuurt. Geen overtikken meer.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" id="overstappen" aria-labelledby="switch-title">
+  <div class="wrap split">
+    <div>
+      <h2 id="switch-title">Overstappen van een ander pakket</h2>
+      <p>Snel overstappen: upload je oude facturen en kosten als pdf. De AI leest bedragen, btw en datums uit, jij controleert. Zo heb je je historie bij elkaar zonder alles over te tikken.</p>
+      <p class="muted">Het importeren van pdf's hoort bij het abonnement. In de proefperiode kun je gewoon met nieuwe facturen en kosten beginnen.</p>
+    </div>
+    <div class="callout">
+      <p><strong>Eerlijk is eerlijk:</strong> BigDogg importeert pdf's, geen CSV-bestanden of exports uit andere pakketten. Kies een rustig moment, bijvoorbeeld het begin van een kwartaal, dan blijft je btw-overzicht overzichtelijk.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section pricing" id="prijzen" aria-labelledby="pricing-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="pricing-title">Eén plan, alles inbegrepen</h2>
+      <p>Kies of je per maand of per jaar betaalt. De functies zijn hetzelfde.</p>
+    </div>
+    <div class="price-switch">
+      <div class="toggle-row" hidden>
+        <button class="toggle" type="button" aria-pressed="false" data-btw-toggle><span class="knob" aria-hidden="true"></span>Toon prijzen excl. btw</button>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <h3>Maandelijks</h3>
+          <p class="price"><span class="v-incl">€11,99</span><span class="v-excl">€9,91</span> <small>/maand</small></p>
+          <p class="price-sub"><span class="v-incl">incl. btw (€9,91 excl. btw)</span><span class="v-excl">excl. btw (€11,99 incl. btw)</span></p>
+          <p class="terms">Maandelijks opzegbaar.</p>
+          <a class="btn btn-ghost" href="/app#/register">Probeer 30 dagen gratis</a>
+        </article>
+        <article class="plan plan--featured">
+          <span class="badge"><span class="v-incl">Bespaar €24 per jaar</span><span class="v-excl">Bespaar €19,83 per jaar</span></span>
+          <h3>Jaarlijks</h3>
+          <p class="price"><span class="v-incl">€9,99</span><span class="v-excl">€8,26</span> <small>/maand bij jaarbetaling</small></p>
+          <p class="price-sub"><span class="v-incl">€119,88 per jaar incl. btw (€99,07 excl. btw)</span><span class="v-excl">€99,07 per jaar excl. btw (€119,88 incl. btw)</span></p>
+          <p class="terms">Per jaar vooruit betaald.</p>
+          <a class="btn btn-primary" href="/app#/register">Probeer 30 dagen gratis</a>
+        </article>
+      </div>
+    </div>
+    <div class="pricing-foot">
+      <p>30 dagen gratis, zonder creditcard. Na de proefperiode stopt je toegang vanzelf. Je kiest zelf of en wanneer je een abonnement neemt. Betalen gaat via Stripe met iDEAL of creditcard.</p>
+      <p><a href="/prijzen">Alles over de prijzen en wat erin zit</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" id="vergelijken" aria-labelledby="compare-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="compare-title">Wat kost boekhouden voor zzp'ers? Eerlijk vergeleken.</h2>
+      <p>We vergelijken het plan dat het meest lijkt op BigDogg. Prijzen excl. btw zoals vermeld op de prijspagina van elk pakket. Prijzen veranderen; klik de bron voor de actuele prijs.</p>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare-caption">
+      <table class="compare">
+        <caption id="compare-caption">Prijs per maand, excl. btw. <span class="checked">Gecontroleerd op 16 december 2026</span></caption>
+        <thead>
+          <tr><th scope="col">Pakket (plan)</th><th scope="col">Bij jaarbetaling</th><th scope="col">Bij maandbetaling</th><th scope="col">Proef</th><th scope="col">Bron</th></tr>
+        </thead>
+        <tbody>
+          <tr class="us"><th scope="row">BigDogg</th><td class="num"><strong>€8,26</strong> (€9,99 incl. btw)</td><td class="num"><strong>€9,91</strong> (€11,99 incl. btw)</td><td>30 dagen, geen creditcard</td><td><a href="/prijzen">bigdogg.nl/prijzen</a></td></tr>
+          <tr><th scope="row">Moneybird (Start)</th><td class="num">€15 ¹</td><td class="num">€18 ¹</td><td>60 dagen</td><td><a href="https://www.moneybird.nl/prijzen/" rel="nofollow noopener">moneybird.nl/prijzen</a></td></tr>
+          <tr><th scope="row">Jortt (ZZP)</th><td class="num">€19,95</td><td class="num">€21,95</td><td>30 dagen</td><td><a href="https://www.jortt.nl/prijs/" rel="nofollow noopener">jortt.nl/prijs</a></td></tr>
+          <tr><th scope="row">Tellow (Basis)</th><td class="num">€12,99</td><td>niet vermeld op de pagina</td><td>geen; 14 dagen geld-terug</td><td><a href="https://www.tellow.nl/prijs/" rel="nofollow noopener">tellow.nl/prijs</a></td></tr>
+          <tr><th scope="row">Informer (ZZP Basis)</th><td class="num">€16 (+€1 bankkoppeling)</td><td class="num">€16 (+€1 bankkoppeling)</td><td>30 dagen</td><td><a href="https://www.informer.nl/prijzen" rel="nofollow noopener">informer.nl/prijzen</a></td></tr>
+          <tr><th scope="row">e-Boekhouden.nl (ZZP Pakket)</th><td>n.v.t.</td><td class="num">€9,95; eerste 12 maanden €4,98 ¹ ²</td><td>14 dagen</td><td><a href="https://www.e-boekhouden.nl/prijzen" rel="nofollow noopener">e-boekhouden.nl/prijzen</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footnotes">
+      <p>¹ De pagina vermeldt niet of de prijs incl. of excl. btw is.</p>
+      <p>² Max. 240 boekingen per boekjaar; starters tot 15 maanden gratis vanaf KVK-inschrijving.</p>
+      <p><strong>In je eerste jaar is e-Boekhouden goedkoper.</strong> Sommige pakketten hebben ook gratis versies of tijdelijke acties voor nieuwe klanten; die staan op <a href="/vergelijken">de volledige vergelijking</a>. Pakketten verschillen in functies, dus kijk ook naar wat erin zit. BigDogg dient bijvoorbeeld je btw-aangifte niet zelf in; Moneybird Start kan dat wel.</p>
+      <p>Alle prijzen gecontroleerd op 16 december 2026.</p>
+    </div>
+    <p class="center"><a class="btn btn-ghost" href="/vergelijken">Bekijk de volledige vergelijking</a></p>
+  </div>
+</section>
+
+<section class="section" id="hulp" aria-labelledby="help-title">
+  <div class="wrap split">
+    <div>
+      <h2 id="help-title">Hulp van een mens</h2>
+      <p>Heb je een vraag over BigDogg? Stel hem via het contactformulier in de app of mail naar <a href="mailto:info@bigdogg.nl">info@bigdogg.nl</a>. Je krijgt antwoord van een mens, niet van een chatbot.</p>
+      <p>Liever even samen kijken? Geef in het contactformulier aan dat je wilt beeldbellen, dan spreken we een moment af.</p>
+    </div>
+    <div class="callout">
+      <p><strong>Wat BigDogg niet is:</strong> een boekhouder of belastingadviseur. BigDogg zet je cijfers overzichtelijk klaar. Twijfel je over een fiscale keuze, vraag het dan aan een boekhouder. Die kan via het accountant-portaal direct meekijken.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="faq-title">Veelgestelde vragen</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Wat kost BigDogg?</summary>
+        <div class="answer"><p>Er is één plan met alles erin. Je betaalt €11,99 per maand, of €119,88 per jaar (dat is €9,99 per maand bij jaarbetaling). Beide prijzen zijn inclusief btw. Excl. btw is dat €9,91 per maand of €99,07 per jaar.</p></div>
+      </details>
+      <details>
+        <summary>Zijn de prijzen inclusief btw?</summary>
+        <div class="answer"><p>Ja. Op deze site staan onze prijzen inclusief btw, tenzij er “excl. btw” bij staat. Ben je btw-ondernemer, dan is je abonnement een zakelijke kost en kun je de btw meestal terugvragen. Zit je in de kleineondernemersregeling (KOR), dan betaal je gewoon het bedrag incl. btw.</p></div>
+      </details>
+      <details>
+        <summary>Hoe werkt de proefperiode van 30 dagen?</summary>
+        <div class="answer"><p>Je maakt een account aan met je e-mailadres; een creditcard is niet nodig. In de proefperiode maak je facturen en offertes, houd je je kosten bij en zie je je btw-overzicht. AI-acties zijn tijdens de proef beperkt tot 15 per dag. Het importeren van oude pdf's en het jaarrapport komen vrij zodra je een abonnement neemt.</p></div>
+      </details>
+      <details>
+        <summary>Moet ik opzeggen na de proefperiode?</summary>
+        <div class="answer"><p>Nee. Na 30 dagen stopt je toegang vanzelf en wordt er niets afgeschreven. Neem je daarna een abonnement, dan zeg je dat op in de app wanneer je wilt. Je houdt toegang tot het einde van de periode die je al betaald hebt.</p></div>
+      </details>
+      <details>
+        <summary>Kan ik mijn btw-aangifte met BigDogg doen?</summary>
+        <div class="answer"><p>BigDogg zet elk kwartaal je btw-overzicht klaar: je omzet, de btw die je hebt gerekend en de btw op je kosten. Met dat overzicht vul je zelf je aangifte in Mijn Belastingdienst Zakelijk in. BigDogg dient de aangifte niet voor je in.</p><p>Heb je ook omzet met 9% btw, verlegde btw of leveringen aan bedrijven in andere EU-landen? Controleer dan zelf in welke rubriek die omzet hoort. <a href="/btw-aangifte-zzp">Lees hoe de btw-aangifte werkt</a>.</p></div>
+      </details>
+      <details>
+        <summary>Hoe maak ik een factuur met AI?</summary>
+        <div class="answer"><p>Je typt of spreekt in wat je hebt gedaan, bijvoorbeeld “3 dagen webdesign voor Studio Voorbeeld, €650 per dag”. BigDogg maakt daar een concept van. Jij controleert klant, bedragen en btw-tarief en verstuurt de factuur. Met een abonnement heb je 200 AI-acties per dag. <a href="/facturen-maken-zzp">Meer over facturen maken</a>.</p></div>
+      </details>
+      <details>
+        <summary>Kan ik overstappen van een ander pakket?</summary>
+        <div class="answer"><p>Ja. Met een abonnement upload je je oude facturen en kosten als pdf; de AI leest ze uit en jij controleert. CSV-bestanden of exports uit andere pakketten kun je niet importeren. Begin bij voorkeur aan het begin van een kwartaal.</p></div>
+      </details>
+      <details>
+        <summary>Werkt BigDogg met mijn bank?</summary>
+        <div class="answer"><p>BigDogg heeft een bankkoppeling via TrueLayer. Je geeft bij je eigen bank toestemming en BigDogg leest daarna je transacties in. Daarmee kan BigDogg niets betalen of overmaken. In de app zie je welke banken je kunt kiezen.</p></div>
+      </details>
+      <details>
+        <summary>Kan mijn boekhouder meekijken?</summary>
+        <div class="answer"><p>Ja. Je stuurt je boekhouder een link naar het accountant-portaal. Daarmee kan hij of zij je administratie bekijken en exporteren, maar niets wijzigen. De link is 14 dagen geldig en je kunt hem eerder intrekken.</p></div>
+      </details>
+      <details>
+        <summary>Waar staan mijn gegevens en wie verwerkt ze?</summary>
+        <div class="answer"><p>Je gegevens worden opgeslagen in Frankfurt (EU). Voor de AI-functies, zoals een factuur uit één zin, bonnen uitlezen en belastingtips, gebruiken we AI van Anthropic. Daarbij sturen we alleen de gegevens mee die voor die functie nodig zijn, niet je hele administratie. Betalingen lopen via Stripe. Alles staat in onze <a href="/privacy.html">privacyverklaring</a>.</p></div>
+      </details>
+      <details>
+        <summary>Is er een app?</summary>
+        <div class="answer"><p>Ja, voor Android staat BigDogg in Google Play. Op een iPhone zet je BigDogg op je beginscherm via Safari; er is (nog) geen app in de App Store. <a href="#app">Zo werkt het</a>.</p></div>
+      </details>
+      <details>
+        <summary>Hoe werkt uitnodigen?</summary>
+        <div class="answer"><p>Nodig andere zzp'ers uit met je persoonlijke link uit de app. Voor elke 2 aanmeldingen via jouw link krijg je een maand gratis, tot maximaal 3 maanden. Heb je een betaald abonnement, dan krijg je die maand als tegoed op je volgende betaling. Wie zich via jouw link aanmeldt, krijgt de gewone proefperiode van 30 dagen.</p></div>
+      </details>
+      <details>
+        <summary>Hoe neem ik contact op?</summary>
+        <div class="answer"><p>Mail naar <a href="mailto:info@bigdogg.nl">info@bigdogg.nl</a> of gebruik het contactformulier in de app.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="app" aria-labelledby="app-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="app-title">Op je telefoon en op je computer</h2>
+      <p>Je werkt in de browser op je computer en met de app op je telefoon. Alles blijft gelijk.</p>
+    </div>
+    <div class="app-grid">
+      <article class="card">
+        <h3>Android</h3>
+        <p>Download BigDogg in Google Play en log in met je account.</p>
+        <a class="store-link" href="https://play.google.com/store/apps/details?id=nl.bigdogg.app" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M4 2.8v18.4c0 .4.4.6.7.4L20 12.7c.3-.2.3-.6 0-.8L4.7 2.4c-.3-.2-.7 0-.7.4z"/></svg><span><small>Download in</small>Google Play</span></a>
+      </article>
+      <article class="card">
+        <h3>iPhone en iPad</h3>
+        <p>Er is geen app in de App Store. Je zet BigDogg zo op je beginscherm:</p>
+        <ol>
+          <li>Open <strong>bigdogg.nl/app</strong> in Safari.</li>
+          <li>Tik op de deelknop (het vierkantje met de pijl omhoog).</li>
+          <li>Kies <strong>Zet op beginscherm</strong>.</li>
+        </ol>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band" aria-labelledby="final-title">
+  <div class="wrap">
+    <h2 id="final-title">Probeer BigDogg 30 dagen gratis</h2>
+    <p>Geen creditcard nodig. Na 30 dagen stopt de proef vanzelf.</p>
+    <div class="cta-row">
+      <a class="btn btn-gold" href="/app#/register">Probeer 30 dagen gratis</a>
+      <a class="btn btn-ghost" href="/app#/login">Inloggen</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <h2>BigDogg</h2>
+        <p>Boekhouden en facturen voor zzp'ers. Gemaakt in Nederland.</p>
+        <p><a href="mailto:info@bigdogg.nl">info@bigdogg.nl</a></p>
+      </div>
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="/#functies">Functies</a></li>
+          <li><a href="/prijzen">Prijzen</a></li>
+          <li><a href="/vergelijken">Vergelijken</a></li>
+          <li><a href="/#app">App voor Android en iPhone</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Handig om te weten</h2>
+        <ul>
+          <li><a href="/facturen-maken-zzp">Facturen maken als zzp'er</a></li>
+          <li><a href="/btw-aangifte-zzp">Btw-aangifte als zzp'er</a></li>
+          <li><a href="/#faq">Veelgestelde vragen</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Account</h2>
+        <ul>
+          <li><a href="/app#/login">Inloggen</a></li>
+          <li><a href="/app#/register">Account aanmaken</a></li>
+          <li><a href="/privacy.html">Privacy</a></li>
+          <li><a href="/delete-account.html">Account verwijderen</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 BigDogg</span>
+      <span>Onze prijzen zijn incl. btw, tenzij anders vermeld.</span>
+    </div>
+  </div>
+</footer>
+<script>
+/* incl./excl. btw toggle. Incl. is the default and works without JS. */
+(function(){var b=document.querySelectorAll('[data-btw-toggle]');for(var i=0;i<b.length;i++){(function(btn){var box=btn.closest('.price-switch')||document.body;btn.parentNode.hidden=false;btn.addEventListener('click',function(){var on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',on?'true':'false');box.classList.toggle('show-excl',on);});})(b[i]);}})();
+</script>
+</body>
+</html>

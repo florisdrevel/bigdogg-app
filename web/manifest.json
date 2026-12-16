@@ -1,7 +1,7 @@
 {
     "name": "BigDogg — Boekhouden voor ZZP'ers",
     "short_name": "BigDogg",
-    "start_url": ".",
+    "start_url": "/app",
     "id": "/",
     "scope": "/",
     "display": "standalone",
