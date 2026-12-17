@@ -39,7 +39,7 @@ if(!h){try{var ls=w.localStorage,t=function(k){var v=ls.getItem('flutter.'+k);re
 <link rel="apple-touch-icon" href="/icons/Icon-192.png">
 <link rel="preload" href="/fonts/plus-jakarta-sans-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/plus-jakarta-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=20261216">
+<link rel="stylesheet" href="/site.css?v=20261217">
 <!-- Structured data: only facts that are true today. No ratings or reviews
      (there are none yet). Legal identity (KvK, address) is added by the
      owner later; deliberately left out instead of shipping placeholders. -->
@@ -247,7 +247,7 @@ if(!h){try{var ls=w.localStorage,t=function(k){var v=ls.getItem('flutter.'+k);re
       <article class="card">
         <h3><span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B3A4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.4.2 4.2 1.9 4.9 4.9"/></svg></span>Samenwerken</h3>
         <ul>
-          <li><strong>Accountant-portaal.</strong> Je boekhouder kijkt mee via een link met alleen-lezen-toegang, 14 dagen geldig.</li>
+          <li><strong>Accountant-portaal.</strong> Je boekhouder kijkt mee via een link met alleen-lezen-toegang. De link is 7 dagen geldig en je kunt hem verlengen.</li>
           <li><strong>Klanten vullen zelf hun gegevens in</strong> via een link die je ze stuurt. Geen overtikken meer.</li>
         </ul>
       </article>
@@ -309,19 +309,19 @@ if(!h){try{var ls=w.localStorage,t=function(k){var v=ls.getItem('flutter.'+k);re
       <h2 id="compare-title">Wat kost boekhouden voor zzp'ers? Eerlijk vergeleken.</h2>
       <p>We vergelijken het plan dat het meest lijkt op BigDogg. Prijzen excl. btw zoals vermeld op de prijspagina van elk pakket. Prijzen veranderen; klik de bron voor de actuele prijs.</p>
     </div>
-    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare-caption">
+    <div class="table-scroll table-scroll--cards" tabindex="0" role="region" aria-labelledby="compare-caption">
       <table class="compare">
         <caption id="compare-caption">Prijs per maand, excl. btw. <span class="checked">Gecontroleerd op 16 december 2026</span></caption>
         <thead>
           <tr><th scope="col">Pakket (plan)</th><th scope="col">Bij jaarbetaling</th><th scope="col">Bij maandbetaling</th><th scope="col">Proef</th><th scope="col">Bron</th></tr>
         </thead>
         <tbody>
-          <tr class="us"><th scope="row">BigDogg</th><td class="num"><strong>€8,26</strong> (€9,99 incl. btw)</td><td class="num"><strong>€9,91</strong> (€11,99 incl. btw)</td><td>30 dagen, geen creditcard</td><td><a href="/prijzen">bigdogg.nl/prijzen</a></td></tr>
-          <tr><th scope="row">Moneybird (Start)</th><td class="num">€15 ¹</td><td class="num">€18 ¹</td><td>60 dagen</td><td><a href="https://www.moneybird.nl/prijzen/" rel="nofollow noopener">moneybird.nl/prijzen</a></td></tr>
-          <tr><th scope="row">Jortt (ZZP)</th><td class="num">€19,95</td><td class="num">€21,95</td><td>30 dagen</td><td><a href="https://www.jortt.nl/prijs/" rel="nofollow noopener">jortt.nl/prijs</a></td></tr>
-          <tr><th scope="row">Tellow (Basis)</th><td class="num">€12,99</td><td>niet vermeld op de pagina</td><td>geen; 14 dagen geld-terug</td><td><a href="https://www.tellow.nl/prijs/" rel="nofollow noopener">tellow.nl/prijs</a></td></tr>
-          <tr><th scope="row">Informer (ZZP Basis)</th><td class="num">€16 (+€1 bankkoppeling)</td><td class="num">€16 (+€1 bankkoppeling)</td><td>30 dagen</td><td><a href="https://www.informer.nl/prijzen" rel="nofollow noopener">informer.nl/prijzen</a></td></tr>
-          <tr><th scope="row">e-Boekhouden.nl (ZZP Pakket)</th><td>n.v.t.</td><td class="num">€9,95; eerste 12 maanden €4,98 ¹ ²</td><td>14 dagen</td><td><a href="https://www.e-boekhouden.nl/prijzen" rel="nofollow noopener">e-boekhouden.nl/prijzen</a></td></tr>
+          <tr class="us"><th scope="row">BigDogg</th><td class="num" data-label="Bij jaarbetaling"><strong>€8,26</strong> (€9,99 incl. btw)</td><td class="num" data-label="Bij maandbetaling"><strong>€9,91</strong> (€11,99 incl. btw)</td><td data-label="Proef">30 dagen, geen creditcard</td><td data-label="Bron"><a href="/prijzen">bigdogg.nl/prijzen</a></td></tr>
+          <tr><th scope="row">Moneybird (Start)</th><td class="num" data-label="Bij jaarbetaling">€15 ¹</td><td class="num" data-label="Bij maandbetaling">€18 ¹</td><td data-label="Proef">60 dagen</td><td data-label="Bron"><a href="https://www.moneybird.nl/prijzen/" rel="nofollow noopener">moneybird.nl/prijzen</a></td></tr>
+          <tr><th scope="row">Jortt (ZZP)</th><td class="num" data-label="Bij jaarbetaling">€19,95</td><td class="num" data-label="Bij maandbetaling">€21,95</td><td data-label="Proef">30 dagen</td><td data-label="Bron"><a href="https://www.jortt.nl/prijs/" rel="nofollow noopener">jortt.nl/prijs</a></td></tr>
+          <tr><th scope="row">Tellow (Basis)</th><td class="num" data-label="Bij jaarbetaling">€12,99</td><td data-label="Bij maandbetaling">niet vermeld op de pagina</td><td data-label="Proef">geen; 14 dagen geld-terug</td><td data-label="Bron"><a href="https://www.tellow.nl/prijs/" rel="nofollow noopener">tellow.nl/prijs</a></td></tr>
+          <tr><th scope="row">Informer (ZZP Basis)</th><td class="num" data-label="Bij jaarbetaling">€16 (+€1 bankkoppeling)</td><td class="num" data-label="Bij maandbetaling">€16 (+€1 bankkoppeling)</td><td data-label="Proef">30 dagen</td><td data-label="Bron"><a href="https://www.informer.nl/prijzen" rel="nofollow noopener">informer.nl/prijzen</a></td></tr>
+          <tr><th scope="row"><span class="nowrap">e-Boekhouden.nl</span> (ZZP Pakket)</th><td data-label="Bij jaarbetaling">n.v.t.</td><td class="num" data-label="Bij maandbetaling">€9,95; eerste 12 maanden €4,98 ¹ ²</td><td data-label="Proef">14 dagen</td><td data-label="Bron"><a href="https://www.e-boekhouden.nl/prijzen" rel="nofollow noopener">e-boekhouden.nl/prijzen</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -339,8 +339,8 @@ if(!h){try{var ls=w.localStorage,t=function(k){var v=ls.getItem('flutter.'+k);re
   <div class="wrap split">
     <div>
       <h2 id="help-title">Hulp van een mens</h2>
-      <p>Heb je een vraag over BigDogg? Stel hem via het contactformulier in de app of mail naar <a href="mailto:info@bigdogg.nl">info@bigdogg.nl</a>. Je krijgt antwoord van een mens, niet van een chatbot.</p>
-      <p>Liever even samen kijken? Geef in het contactformulier aan dat je wilt beeldbellen, dan spreken we een moment af.</p>
+      <p>Heb je een vraag over BigDogg? Mail naar <a href="mailto:info@bigdogg.nl">info@bigdogg.nl</a>. Je krijgt antwoord van een mens, niet van een chatbot.</p>
+      <p>Liever even samen kijken? Zet in je mail dat je wilt beeldbellen, dan spreken we een moment af.</p>
     </div>
     <div class="callout">
       <p><strong>Wat BigDogg niet is:</strong> een boekhouder of belastingadviseur. BigDogg zet je cijfers overzichtelijk klaar. Twijfel je over een fiscale keuze, vraag het dan aan een boekhouder. Die kan via het accountant-portaal direct meekijken.</p>
@@ -388,7 +388,7 @@ if(!h){try{var ls=w.localStorage,t=function(k){var v=ls.getItem('flutter.'+k);re
       </details>
       <details>
         <summary>Kan mijn boekhouder meekijken?</summary>
-        <div class="answer"><p>Ja. Je stuurt je boekhouder een link naar het accountant-portaal. Daarmee kan hij of zij je administratie bekijken en exporteren, maar niets wijzigen. De link is 14 dagen geldig en je kunt hem eerder intrekken.</p></div>
+        <div class="answer"><p>Ja. Je stuurt je boekhouder een link naar het accountant-portaal. Daarmee kan hij of zij je administratie bekijken en exporteren, maar niets wijzigen. De link is 7 dagen geldig. Je kunt hem verlengen of eerder intrekken.</p></div>
       </details>
       <details>
         <summary>Waar staan mijn gegevens en wie verwerkt ze?</summary>
@@ -404,7 +404,7 @@ if(!h){try{var ls=w.localStorage,t=function(k){var v=ls.getItem('flutter.'+k);re
       </details>
       <details>
         <summary>Hoe neem ik contact op?</summary>
-        <div class="answer"><p>Mail naar <a href="mailto:info@bigdogg.nl">info@bigdogg.nl</a> of gebruik het contactformulier in de app.</p></div>
+        <div class="answer"><p>Mail naar <a href="mailto:info@bigdogg.nl">info@bigdogg.nl</a>. Je krijgt antwoord van een mens.</p></div>
       </details>
     </div>
   </div>
@@ -420,7 +420,7 @@ if(!h){try{var ls=w.localStorage,t=function(k){var v=ls.getItem('flutter.'+k);re
       <article class="card">
         <h3>Android</h3>
         <p>Download BigDogg in Google Play en log in met je account.</p>
-        <a class="store-link" href="https://play.google.com/store/apps/details?id=nl.bigdogg.app" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M4 2.8v18.4c0 .4.4.6.7.4L20 12.7c.3-.2.3-.6 0-.8L4.7 2.4c-.3-.2-.7 0-.7.4z"/></svg><span><small>Download in</small>Google Play</span></a>
+        <a class="store-link" href="https://play.google.com/store/apps/details?id=nl.bigdogg.app" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M4 2.8v18.4c0 .4.4.6.7.4L20 12.7c.3-.2.3-.6 0-.8L4.7 2.4c-.3-.2-.7 0-.7.4z"/></svg><span><small>Ontdek het op</small>Google Play</span></a>
       </article>
       <article class="card">
         <h3>iPhone en iPad</h3>

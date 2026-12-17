@@ -529,7 +529,7 @@ class _LandingScreenState extends State<LandingScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                const Text('ToraTora B.V.',
+                const Text('Studio Voorbeeld B.V.',
                     style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: BigDoggTheme.lightTextPrimary,
@@ -583,8 +583,8 @@ class _LandingScreenState extends State<LandingScreen> {
                 Expanded(
                   child: Text(
                     t(
-                      '"5 dagen coaching voor ToraTora" →',
-                      '"5 days coaching for ToraTora" →',
+                      '"5 dagen coaching voor Studio Voorbeeld" →',
+                      '"5 days coaching for Studio Voorbeeld" →',
                     ),
                     style: const TextStyle(
                         fontSize: 12,
