@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/overview_service.dart';
-import '../services/invoices_service.dart';
 import '../services/api_config.dart';
 import '../services/offline_queue.dart';
 import '../providers/app_provider.dart';
@@ -938,14 +937,14 @@ class _OverviewScreenState extends State<OverviewScreen>
   }
 
   Future<void> _downloadBtwReport(bool isNl, {int? quarter, int? year}) async {
-    final token = await InvoicesService.getToken();
     final lang = isNl ? 'nl' : 'en';
-    String url = '${ApiConfig.baseUrl}/api/v1/reports/btw/pdf?token=$token&lang=$lang';
+    String url = '${ApiConfig.baseUrl}/api/v1/reports/btw/pdf?lang=$lang';
     if (quarter != null && year != null) url += '&quarter=$quarter&year=$year';
     final fname = quarter != null && year != null
         ? 'bigdogg-btw-Q$quarter-$year.pdf'
         : 'bigdogg-btw.pdf';
-    await openPdfInApp(context, url: url, filename: fname, isNl: isNl);
+    await openPdfInApp(context,
+        url: url, scope: 'btw_pdf', filename: fname, isNl: isNl);
   }
 
   void _onDownloadAnnualReportTapped(bool isNl, int year) async {
@@ -963,10 +962,13 @@ class _OverviewScreenState extends State<OverviewScreen>
       return;
     }
 
-    final token = await InvoicesService.getToken();
     final lang = isNl ? 'nl' : 'en';
-    final url = '${ApiConfig.baseUrl}/api/v1/reports/annual/pdf?token=$token&year=$year&lang=$lang';
-    await openPdfInApp(context, url: url, filename: 'bigdogg-jaarrapport-$year.pdf', isNl: isNl);
+    final url = '${ApiConfig.baseUrl}/api/v1/reports/annual/pdf?year=$year&lang=$lang';
+    await openPdfInApp(context,
+        url: url,
+        scope: 'annual_pdf:$year',
+        filename: 'bigdogg-jaarrapport-$year.pdf',
+        isNl: isNl);
   }
 
   void _showPaywallDialog(bool isNl) {

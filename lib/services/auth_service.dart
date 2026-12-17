@@ -7,6 +7,8 @@ import 'api_config.dart';
 import 'api_cache.dart';
 import 'mem_cache.dart';
 import 'local_storage_service.dart';
+import 'offline_queue.dart';
+import 'push_service.dart';
 
 /// Outcome of a token-refresh attempt. Lets callers distinguish a dead
 /// session (→ route to /login) from a transient network failure (→ serve
@@ -83,6 +85,11 @@ class AuthService {
       final data = jsonDecode(response.body);
       if (response.statusCode == 200) {
         final prefs = await SharedPreferences.getInstance();
+        final previousUserId = prefs.getString('user_id');
+        final newUserId = data['user']['id'];
+        if (previousUserId != null && previousUserId != newUserId) {
+          await _clearAccountData();
+        }
         await prefs.setString('access_token', data['access_token']);
         await prefs.setString('refresh_token', data['refresh_token']);
         await prefs.setInt(
@@ -243,8 +250,13 @@ class AuthService {
     }
   }
 
-  static Future<Map<String, dynamic>> changePassword(String newPassword) async {
+  static Future<Map<String, dynamic>> changePassword(
+    String currentPassword,
+    String newPassword, {
+    bool isNl = true,
+  }) async {
     try {
+      await refreshTokenIfNeeded();
       final token = await _getToken();
       final response = await http.post(
         Uri.parse('$baseUrl/api/v1/auth/change-password'),
@@ -252,20 +264,37 @@ class AuthService {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
-        body: jsonEncode({'new_password': newPassword}),
+        body: jsonEncode({
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        }),
       );
-      final data = jsonDecode(response.body);
       if (response.statusCode == 200) {
         return {'success': true};
       }
-      return {'success': false, 'message': data['detail'] ?? 'Failed to change password'};
+      return {
+        'success': false,
+        'message': _accountErrorMessage(response, isNl,
+            fallback: isNl
+                ? 'Wachtwoord wijzigen mislukt'
+                : 'Failed to change password'),
+      };
     } catch (e) {
-      return {'success': false, 'message': 'Connection error. Please try again.'};
+      return {
+        'success': false,
+        'message': isNl
+            ? 'Verbindingsfout. Probeer het opnieuw.'
+            : 'Connection error. Please try again.',
+      };
     }
   }
 
-  static Future<Map<String, dynamic>> deleteAccount() async {
+  static Future<Map<String, dynamic>> deleteAccount(
+    String currentPassword, {
+    bool isNl = true,
+  }) async {
     try {
+      await refreshTokenIfNeeded();
       final token = await _getToken();
       final response = await http.delete(
         Uri.parse('$baseUrl/api/v1/auth/delete-account'),
@@ -273,17 +302,58 @@ class AuthService {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
+        body: jsonEncode({'current_password': currentPassword}),
       );
-      final data = jsonDecode(response.body);
       if (response.statusCode == 200) {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.clear();
+        try {
+          await logout();
+        } catch (_) {}
         return {'success': true};
       }
-      return {'success': false, 'message': data['detail'] ?? 'Failed to delete account'};
+      return {
+        'success': false,
+        'message': _accountErrorMessage(response, isNl,
+            fallback: isNl
+                ? 'Account verwijderen mislukt'
+                : 'Failed to delete account'),
+      };
     } catch (e) {
-      return {'success': false, 'message': 'Connection error. Please try again.'};
+      return {
+        'success': false,
+        'message': isNl
+            ? 'Verbindingsfout. Probeer het opnieuw.'
+            : 'Connection error. Please try again.',
+      };
     }
+  }
+
+  static String _accountErrorMessage(
+    http.Response response,
+    bool isNl, {
+    required String fallback,
+  }) {
+    dynamic detail;
+    try {
+      final body = jsonDecode(response.body);
+      if (body is Map) detail = body['detail'];
+    } catch (_) {}
+    if (response.statusCode == 401 && detail == 'Current password is incorrect') {
+      return isNl
+          ? 'Huidig wachtwoord is onjuist'
+          : 'Current password is incorrect';
+    }
+    if (response.statusCode == 401) {
+      return isNl
+          ? 'Je sessie is verlopen. Log opnieuw in.'
+          : 'Your session has expired. Please log in again.';
+    }
+    if (response.statusCode == 429) {
+      return isNl
+          ? 'Te veel pogingen. Probeer het later opnieuw.'
+          : 'Too many attempts. Please try again later.';
+    }
+    if (detail is String && detail.isNotEmpty) return detail;
+    return fallback;
   }
 
   // Device-level preferences that must survive a logout. These aren't
@@ -298,13 +368,22 @@ class AuthService {
     'accountant_portal_lang',
   ];
 
-  static Future<void> logout() async {
+  static Future<void> _clearAccountData() async {
     await ApiCache.clearAll();
     MemCache.clearAll();
     // Persistent Hive cache too — never leave one user's financial
     // data accessible to the next person who opens the app.
     await LocalStorageService.clearAll();
+    await OfflineQueue.clear();
+  }
+
+  static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
+    // Best-effort and time-boxed: a dead network or an already-expired
+    // session must never keep the user from logging out.
+    await PushService.unregisterFromBackend()
+        .timeout(const Duration(seconds: 8), onTimeout: () {});
+    await _clearAccountData();
     // Snapshot the device-level prefs, clear everything (tokens, user
     // info, cached per-account flags), then restore the device prefs.
     final preserved = <String, Object>{};

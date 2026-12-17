@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'dart:typed_data';
 // ignore: avoid_web_libraries_in_flutter
 import 'dart:html' as html;
+import 'dart:js_interop';
+import 'dart:typed_data';
 import 'web_io_types.dart';
 export 'web_io_types.dart';
 
@@ -33,6 +34,78 @@ Future<void> openPdfFile(String filename, Uint8List bytes) async {
   final blob = html.Blob(<Uint8List>[bytes], 'application/pdf');
   final url = html.Url.createObjectUrlFromBlob(blob);
   html.window.open(url, '_blank');
+}
+
+@JS('open')
+external _JSWindow? _windowOpen(String url, String target);
+
+@JS('location')
+external _JSLocation get _location;
+
+@JS('history')
+external _JSHistory get _history;
+
+extension type _JSWindow._(JSObject _) implements JSObject {
+  external set opener(JSAny? value);
+  external _JSLocation get location;
+  external void close();
+}
+
+extension type _JSLocation._(JSObject _) implements JSObject {
+  external String get href;
+  external set href(String value);
+}
+
+extension type _JSHistory._(JSObject _) implements JSObject {
+  external JSAny? get state;
+  external void replaceState(JSAny? data, String unused, String url);
+}
+
+class _WebPendingWindow implements PendingWindow {
+  final _JSWindow _window;
+  _WebPendingWindow(this._window);
+
+  @override
+  bool navigate(String url) {
+    try {
+      _window.location.href = url;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  void close() {
+    try {
+      _window.close();
+    } catch (_) {}
+  }
+}
+
+/// Opens an empty tab synchronously, while the click's user activation is
+/// still valid, so it can be pointed at a URL that needs an async lookup
+/// first without being caught by the popup blocker. Null when blocked.
+PendingWindow? openPendingWindow() {
+  try {
+    final win = _windowOpen('', '_blank');
+    if (win == null) return null;
+    try {
+      win.opener = null;
+    } catch (_) {}
+    return _WebPendingWindow(win);
+  } catch (_) {
+    return null;
+  }
+}
+
+void stripUrlQueryParam(String name) {
+  try {
+    final href = _location.href;
+    final cleaned = removeUrlQueryParam(href, name);
+    if (cleaned == href) return;
+    _history.replaceState(_history.state, '', cleaned);
+  } catch (_) {}
 }
 
 Future<List<PickedFile>?> pickFiles({

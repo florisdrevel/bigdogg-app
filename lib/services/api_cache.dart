@@ -55,17 +55,27 @@ class ApiCache {
       return _cachedOrOffline(prefs, key);
     }
 
+    final Map<String, dynamic> result;
     try {
-      final result = await fetcher().timeout(_timeout);
-      if (result['success'] == true) {
-        await prefs.setString('cache:$key', jsonEncode(result));
-        await prefs.setInt(
-            'cache:$key:ts', DateTime.now().millisecondsSinceEpoch);
-        OfflineState.instance.setOffline(false);
-      }
-      return result;
+      result = await fetcher().timeout(_timeout);
     } catch (_) {
       return _cachedOrOffline(prefs, key);
+    }
+    if (result['success'] == true) {
+      OfflineState.instance.setOffline(false);
+      await _store(prefs, key, result);
+    }
+    return result;
+  }
+
+  static Future<void> _store(
+      SharedPreferences prefs, String key, Map<String, dynamic> result) async {
+    try {
+      await prefs.setString('cache:$key', jsonEncode(result));
+      await prefs.setInt(
+          'cache:$key:ts', DateTime.now().millisecondsSinceEpoch);
+    } catch (e) {
+      debugPrint('[ApiCache] could not store $key: $e');
     }
   }
 

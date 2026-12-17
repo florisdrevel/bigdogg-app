@@ -36,23 +36,25 @@ import 'providers/app_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Best-effort Firebase init for FCM push. Silently no-ops on web
+  // and on native builds where google-services.json is absent.
+  // ignore: unawaited_futures
+  PushService.initFirebase();
+
   // Persistent cache + connectivity awareness. Both must finish before
   // runApp so screens can read cache synchronously on first build and
   // create-actions can check connection state immediately.
-  await LocalStorageService.init();
-  await ConnectivityService.init();
-
-  await Supabase.initialize(
-    url: 'https://gjmjdzzhvniufcryuott.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqbWpkenpodm5pdWZjcnl1b3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2NjE1NDYsImV4cCI6MjA5MTIzNzU0Nn0.0i9o_-IpaFTQtAyU12ObPYSCa071MRbZ0rpJLvBUThA',
-    authOptions: const FlutterAuthClientOptions(
-      authFlowType: AuthFlowType.implicit,
+  await Future.wait([
+    LocalStorageService.init(),
+    ConnectivityService.init(),
+    Supabase.initialize(
+      url: 'https://gjmjdzzhvniufcryuott.supabase.co',
+      anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqbWpkenpodm5pdWZjcnl1b3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2NjE1NDYsImV4cCI6MjA5MTIzNzU0Nn0.0i9o_-IpaFTQtAyU12ObPYSCa071MRbZ0rpJLvBUThA',
+      authOptions: const FlutterAuthClientOptions(
+        authFlowType: AuthFlowType.implicit,
+      ),
     ),
-  );
-
-  // Best-effort Firebase init for FCM push. Silently no-ops on web
-  // and on native builds where google-services.json is absent.
-  await PushService.initFirebase();
+  ]);
 
   // On native (Android/iOS) the deferred-import infrastructure still
   // works but every chunk lives in the same APK/IPA, so loadLibrary()
@@ -101,19 +103,39 @@ class _DeferredLoader extends StatelessWidget {
 
 /// Wraps a deferred-library load + builder in a FutureBuilder so the
 /// route renders a loader until the chunk is in memory.
-class _Deferred extends StatelessWidget {
+class _Deferred extends StatefulWidget {
   final Future<void> Function() load;
   final Widget Function() builder;
   const _Deferred({required this.load, required this.builder});
+
+  @override
+  State<_Deferred> createState() => _DeferredState();
+}
+
+class _DeferredState extends State<_Deferred> {
+  late Future<void> _loaded = widget.load();
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<void>(
-      future: load(),
+      future: _loaded,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.done) {
-          return builder();
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const _DeferredLoader();
         }
-        return const _DeferredLoader();
+        if (snapshot.hasError) {
+          return Scaffold(
+            backgroundColor: BigDoggTheme.lightBg,
+            body: Center(
+              child: IconButton(
+                icon: const Icon(Icons.refresh_rounded,
+                    color: BigDoggTheme.teal800, size: 32),
+                onPressed: () => setState(() => _loaded = widget.load()),
+              ),
+            ),
+          );
+        }
+        return widget.builder();
       },
     );
   }
@@ -334,9 +356,12 @@ class _BigdoggAppState extends State<BigdoggApp> with WidgetsBindingObserver {
     }
   }
 
+  static final ThemeData _lightTheme = BigDoggTheme.light();
+  static final ThemeData _darkTheme = BigDoggTheme.dark();
+
   @override
   Widget build(BuildContext context) {
-    final appProvider = context.watch<AppProvider>();
+    final themeMode = context.select<AppProvider, ThemeMode>((p) => p.themeMode);
     return MaterialApp.router(
       // On web this becomes document.title, so keep it equal to the SEO
       // <title> in web/index.html. The Android task-switcher label stays
@@ -344,9 +369,9 @@ class _BigdoggAppState extends State<BigdoggApp> with WidgetsBindingObserver {
       title: kIsWeb ? "Boekhoudprogramma voor zzp'ers | BigDogg" : 'BigDogg.',
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
-      theme: BigDoggTheme.light(),
-      darkTheme: BigDoggTheme.dark(),
-      themeMode: appProvider.themeMode,
+      theme: _lightTheme,
+      darkTheme: _darkTheme,
+      themeMode: themeMode,
     );
   }
 }

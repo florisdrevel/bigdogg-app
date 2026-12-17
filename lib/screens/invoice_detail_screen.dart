@@ -95,10 +95,12 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
   }
 
   Future<void> _downloadPdf(bool isNl) async {
-    final token = await InvoicesService.getToken();
-    final url =
-        '${ApiConfig.baseUrl}/api/v1/pdf/${widget.invoiceId}?token=$token';
-    await openPdfInApp(context, url: url, filename: 'bigdogg-factuur.pdf', isNl: isNl);
+    final url = '${ApiConfig.baseUrl}/api/v1/pdf/${widget.invoiceId}';
+    await openPdfInApp(context,
+        url: url,
+        scope: 'invoice_pdf:${widget.invoiceId}',
+        filename: 'bigdogg-factuur.pdf',
+        isNl: isNl);
   }
 
   // Per-invoice payment-link toggle. Optimistically flips the local
